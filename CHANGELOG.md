@@ -4,6 +4,13 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.1](https://github.com/Checkslip/sdk-rust/compare/v0.11.0...v0.11.1) (2026-12-01)
+
+
+### Miscellaneous Chores
+
+* release 0.11.1 for the NOT_FOUND wording ([14d3fb7](https://github.com/Checkslip/sdk-rust/commit/14d3fb79c9333a75630a78bd0f4a59ff591420aa))
+
 ## [0.11.0](https://github.com/Checkslip/sdk-rust/compare/v0.10.0...v0.11.0) (2026-11-20)
 
 
