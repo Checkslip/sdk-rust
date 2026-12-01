@@ -58,7 +58,7 @@ async fn main() -> checkslip::Result<()> {
                 .expect("DUPLICATE มี duplicate_of")
                 .checked_at
         ),
-        Outcome::NotFound => println!("ธนาคารไม่มีรายการตามเลขอ้างอิงนี้"),
+        Outcome::NotFound => println!("ไม่มีรายการที่ตรงกับสลิปนี้ ณ เวลาที่ถาม"),
         other => println!("ผล {other}"),
     }
     Ok(())
