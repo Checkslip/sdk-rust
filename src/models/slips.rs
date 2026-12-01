@@ -19,7 +19,7 @@ string_enum! {
         /// The bank returned the transfer. This is the only outcome that
         /// uses a credit.
         Found = "FOUND",
-        /// The bank has no transfer with this reference.
+        /// No transfer matching this slip at the time of the lookup.
         NotFound = "NOT_FOUND",
         /// This account already looked this transfer up and found it, within
         /// the time we keep transfer references; see `duplicate_of`.
