@@ -27,7 +27,7 @@
 //!         "already checked this slip, first at {}",
 //!         check.duplicate_of.expect("DUPLICATE carries duplicate_of").checked_at
 //!     ),
-//!     Outcome::NotFound => println!("the bank has no such transfer"),
+//!     Outcome::NotFound => println!("no transfer matching this slip at the time of the lookup"),
 //!     other => println!("outcome {other}"),
 //! }
 //! # Ok(())

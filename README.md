@@ -65,7 +65,7 @@ async fn main() -> checkslip::Result<()> {
                 .checked_at
         ),
         Outcome::NotFound => {
-            println!("the bank has no transfer with this reference")
+            println!("no transfer matching this slip at the time of the lookup")
         }
         other => println!("outcome {other}"),
     }
