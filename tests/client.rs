@@ -5,8 +5,8 @@ use std::time::Duration;
 use checkslip::time::macros::{date, datetime};
 use checkslip::{
     Client, CreateEndpoint, Error, EventType, ListDeliveriesParams, ListSlipsParams, LookupRequest,
-    LotKind, Outcome, ReceiverKind, SlipData, ThresholdBasis, UnavailableReason, UpdateEndpoint,
-    UsageInterval, UsageParams,
+    LotKind, Outcome, PartyKind, ReceiverKind, SlipData, ThresholdBasis, TimePrecision,
+    UnavailableReason, UpdateEndpoint, UsageInterval, UsageParams,
 };
 use futures_util::TryStreamExt;
 use serde_json::{json, Value};
@@ -86,7 +86,14 @@ async fn lookup_qr_sends_auth_body_and_a_generated_key() {
     let slip = check.slip.as_full().expect("full slip on FOUND");
     assert_eq!(slip.trans_ref, "630210534087");
     assert_eq!(slip.amount.satang, 5000);
-    assert_eq!(slip.sender.bank.code, "KKP");
+    assert_eq!(
+        slip.sender
+            .bank
+            .as_ref()
+            .expect("a bank slip carries a sender bank")
+            .code,
+        "KKP"
+    );
     assert_eq!(slip.sender.account.as_deref(), Some("0439"));
     // The masked number keeps the digits the bank shows in their real places,
     // so it can be shown without guessing the shape.
@@ -118,7 +125,13 @@ async fn spec_examples_decode() {
     assert_eq!(dup.outcome, Outcome::Duplicate);
     match &dup.slip {
         SlipData::Summary(s) => {
-            assert_eq!(s.sender_bank.code, "KKP");
+            assert_eq!(
+                s.sender_bank
+                    .as_ref()
+                    .expect("a bank slip carries a sender bank")
+                    .code,
+                "KKP"
+            );
             assert_eq!(s.receiver_bank.as_ref().unwrap().code, "GSB");
         }
         other => panic!("expected summary, got {other:?}"),
@@ -1184,4 +1197,138 @@ async fn an_api_request_record_reads_its_latency() {
 
     assert_eq!(record.latency_ms, 812);
     assert_eq!(record.http_status, 200);
+}
+
+/// A wallet transfer carries no bank: `kind` is `WALLET`, `bank` is `None` and
+/// `wallet` is set. Before this was handled the whole answer failed to decode.
+#[tokio::test]
+async fn wallet_slip_decodes_without_a_bank() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/api/slips/lookup"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(fixture("lookup_found_wallet")))
+        .mount(&server)
+        .await;
+
+    let check = client(&server)
+        .slips()
+        .lookup(LookupRequest::qr(QR))
+        .await
+        .unwrap();
+
+    let slip = check.slip.as_full().expect("full slip on FOUND");
+    let sender = &slip.sender;
+    assert_eq!(sender.kind, Some(PartyKind::Wallet));
+    assert!(sender.bank.is_none(), "a wallet has no bank");
+    assert_eq!(
+        sender
+            .wallet
+            .as_ref()
+            .expect("a wallet slip carries a wallet")
+            .code,
+        "TRUEMONEY"
+    );
+    // The wallet's phone number is the one masked field it has.
+    assert_eq!(sender.account_masked.as_deref(), Some("087-xxx-7711"));
+    assert_eq!(slip.sender_note.as_deref(), Some("ค่าอาหาร"));
+    assert_eq!(slip.transferred_at_precision, Some(TimePrecision::Minute));
+}
+
+/// The document's own `found_wallet` example, byte for byte: a wallet sent to a
+/// wallet, so the *receiver* carries `kind` `WALLET` with no bank either. The
+/// contract added `WALLET` to `ReceiverKind` in the same release, and this is
+/// the shape that reaches a customer who receives into TrueMoney.
+#[tokio::test]
+async fn a_wallet_receiver_decodes_without_a_bank() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/api/slips/lookup"))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_json(fixture("lookup_found_wallet_to_wallet")),
+        )
+        .mount(&server)
+        .await;
+
+    let check = client(&server)
+        .slips()
+        .lookup(LookupRequest::qr(QR))
+        .await
+        .unwrap();
+
+    let slip = check.slip.as_full().expect("full slip on FOUND");
+    let receiver = &slip.receiver;
+    assert_eq!(receiver.kind, ReceiverKind::Wallet);
+    assert!(receiver.bank.is_none(), "a wallet receiver has no bank");
+    assert_eq!(
+        receiver
+            .wallet
+            .as_ref()
+            .expect("a wallet receiver carries a wallet")
+            .code,
+        "TRUEMONEY"
+    );
+    assert_eq!(receiver.account_masked.as_deref(), Some("097-xxx-9754"));
+    // Both sides are wallets here, so neither carries a name.
+    assert!(receiver.name_th.is_none() && receiver.name_en.is_none());
+}
+
+/// The history row of a wallet lookup: the summary's `sender_bank` is `None`.
+/// This is reachable before any wallet lookup succeeds, so it decodes on its own.
+#[tokio::test]
+async fn wallet_summary_decodes_without_a_sender_bank() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/api/slips/lookup"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(fixture("lookup_duplicate_wallet")))
+        .mount(&server)
+        .await;
+
+    let check = client(&server)
+        .slips()
+        .lookup(LookupRequest::qr(QR))
+        .await
+        .unwrap();
+
+    match &check.slip {
+        SlipData::Summary(s) => {
+            assert_eq!(s.kind, Some(PartyKind::Wallet));
+            assert!(
+                s.sender_bank.is_none(),
+                "a wallet summary has no sender bank"
+            );
+            assert_eq!(
+                s.sender_wallet
+                    .as_ref()
+                    .expect("a wallet summary carries a wallet")
+                    .code,
+                "TRUEMONEY"
+            );
+        }
+        other => panic!("expected summary, got {other:?}"),
+    }
+}
+
+/// An answer from before these fields existed must still decode: every one of
+/// them is optional in this client even though the document calls them required.
+#[tokio::test]
+async fn an_answer_without_the_wallet_fields_still_decodes() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/api/slips/lookup"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(fixture("lookup_found")))
+        .mount(&server)
+        .await;
+
+    let check = client(&server)
+        .slips()
+        .lookup(LookupRequest::qr(QR))
+        .await
+        .unwrap();
+
+    let slip = check.slip.as_full().expect("full slip on FOUND");
+    assert_eq!(slip.sender.kind, None, "no kind on an older answer");
+    assert!(slip.sender.wallet.is_none());
+    assert_eq!(slip.sender_note, None);
+    assert_eq!(slip.transferred_at_precision, None);
+    assert!(slip.sender.bank.is_some(), "a bank slip still has its bank");
 }
