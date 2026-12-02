@@ -20,7 +20,7 @@ All notable changes to this crate are listed here. The format follows
 
 ### Features
 
-* accept wallet slips, as the 0.82.0 API document describes them ([462cfea](https://github.com/Checkslip/sdk-rust/commit/462cfeac3835e6d9afe66777e6d422164a5de14b))
+* accept wallet slips (API 0.82.0) ([462cfea](https://github.com/Checkslip/sdk-rust/commit/462cfeac3835e6d9afe66777e6d422164a5de14b))
 
 ## [0.11.1](https://github.com/Checkslip/sdk-rust/compare/v0.11.0...v0.11.1) (2026-12-01)
 
