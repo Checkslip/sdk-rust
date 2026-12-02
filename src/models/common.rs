@@ -103,11 +103,11 @@ string_enum! {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Party {
-    /// Where this side's money is held. `None` when the answer does not carry
-    /// this field. Do not assume a bank account then: read `bank` and
-    /// `wallet`, and use whichever one is set.
-    #[serde(default)]
-    pub kind: Option<PartyKind>,
+    /// Where this side's money is held. Every answer carries it.
+    ///
+    /// Read `bank` and `wallet` and use whichever one is set: a kind your code
+    /// does not know means neither is.
+    pub kind: PartyKind,
     /// This side's bank. It is `None` when `kind` is `WALLET`, because the
     /// money is in a wallet, not at a bank, so have your code check `kind`
     /// before reading this field rather than assuming a bank is always there.
@@ -125,7 +125,7 @@ pub struct Party {
     /// when the bank sends no name, or when the names were erased (see
     /// [`Slip::names_erased`]).
     pub name_en: Option<String>,
-    /// The last 4 digits of the account as the source shows them. It can be
+    /// The last 4 digits of the account as the bank shows them. It can be
     /// `None` when the bank sends no number, or when the data was erased (see
     /// [`Slip::names_erased`]). Different accounts can share the same last 4
     /// digits, so do not use it on its own to identify an account.
@@ -133,14 +133,15 @@ pub struct Party {
     /// When `kind` is `WALLET`, it is the last 4 digits of the wallet's phone
     /// number.
     pub account: Option<String>,
-    /// The account number with most digits hidden, in a fixed shape that
-    /// follows the account's length: xxx-x-xxxxx-x for a 10-digit account and
-    /// xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are the ones the
-    /// bank itself shows, in their real places in the account number. Which
-    /// digits, and how many, depends on the account holder's bank, because each
-    /// bank hides different digits, for example xxx-x-x1234-x or 12x-x-xx345-6.
-    /// The same transfer always gives the same value. It can be `None` when the
-    /// bank shows no digit, or when the data was erased (see
+    /// When `kind` is `BANK_ACCOUNT`, the account number with most digits
+    /// hidden, in a fixed shape that follows the account's length:
+    /// xxx-x-xxxxx-x for a 10-digit account and xxx-x-xxxxx-xxx for a 12-digit
+    /// one. The digits you see are the ones the bank itself shows, in their
+    /// real places in the account number. Which digits, and how many, depends
+    /// on the account holder's bank, because each bank hides different digits,
+    /// for example xxx-x-x1234-x or 12x-x-xx345-6. The same transfer always
+    /// gives the same value. It can be `None` when the bank shows no digit, or
+    /// when the data was erased (see
     /// [`Slip::names_erased`]). Do not use it on its own to identify an
     /// account.
     ///
@@ -185,7 +186,7 @@ pub struct Receiver {
     pub name_th: Option<String>,
     /// Name in English, when the bank returned it.
     pub name_en: Option<String>,
-    /// The last 4 digits of the receiver's account as the source shows them. It
+    /// The last 4 digits of the receiver's account as the bank shows them. It
     /// can be `None` when the bank sends no number, when `kind` is neither
     /// `BANK_ACCOUNT` nor `WALLET` because the destination is not an account,
     /// or when the data was erased (see [`Slip::names_erased`]). Different
@@ -254,11 +255,11 @@ pub struct Slip {
 pub struct SlipSummary {
     /// The transaction reference read from the QR.
     pub trans_ref: String,
-    /// What sent it. `None` when the answer does not carry this field. Do not
-    /// assume a bank account then: read `sender_bank` and `sender_wallet`, and
-    /// use whichever one is set.
-    #[serde(default)]
-    pub kind: Option<PartyKind>,
+    /// Where the sender's money is held. Every answer carries it.
+    ///
+    /// Read `sender_bank` and `sender_wallet` and use whichever one is set: a
+    /// kind your code does not know means neither is.
+    pub kind: PartyKind,
     /// The sending bank, as read from the QR. It is `None` when `kind` is
     /// `WALLET`, so read `sender_wallet` then. Have your code check `kind`
     /// before reading this field.

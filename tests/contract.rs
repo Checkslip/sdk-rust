@@ -262,6 +262,7 @@ async fn accepted_is_not_an_error() {
                     "checked_at": "2026-10-29T10:41:02+07:00",
                     "slip": {
                 "trans_ref": "630210534087",
+                "kind": "BANK_ACCOUNT",
                 "sender_bank": { "code": "KKP", "bot_code": "069", "name_th": null, "name_en": null }
             }
                 })),
@@ -291,6 +292,7 @@ async fn a_payload_with_unmodelled_fields_still_parses() {
             "checked_at": "2026-10-29T10:41:02+07:00",
             "slip": {
                 "trans_ref": "630210534087",
+                "kind": "BANK_ACCOUNT",
                 "sender_bank": { "code": "KKP", "bot_code": "069", "name_th": null, "name_en": null }
             },
             "trace_id": "t1",

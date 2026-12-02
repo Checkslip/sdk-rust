@@ -11,6 +11,7 @@
       "currency": "THB"
     },
     "sender": {
+      "kind": "BANK_ACCOUNT",
       "bank": {
         "code": "KKP",
         "bot_code": "069",
