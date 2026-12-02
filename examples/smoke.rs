@@ -18,7 +18,10 @@
 //!
 //! The same eight steps exist in go, php and js, so the four results can be
 //! read side by side.
-use checkslip::{Client, LookupRequest, Outcome, PartyKind, SlipData};
+use checkslip::{
+    Client, CreateEndpoint, EndpointWithSecret, EventType, LookupRequest, Outcome, PartyKind,
+    SlipData, UpdateEndpoint,
+};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -129,8 +132,31 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    // 4. one lookup of the TrueMoney wallet slip pm supplied
-    let path = std::env::var("SMOKE_IMAGE")?;
+    // The only part that writes. Everything it creates is deleted before it
+    // returns, including when a check in the middle fails: an endpoint left
+    // behind on a real account would keep receiving deliveries.
+    //
+    // It needs a key that may write webhooks. With a read-only key the API
+    // refuses the create and this says so instead of counting a failure, so
+    // one file works with either key.
+    match endpoint_lifecycle(&client).await {
+        Ok(note) => println!("PASS  webhook endpoint lifecycle (webhook:write): {note}"),
+        Err(e) => {
+            failed += 1;
+            println!("FAIL  webhook endpoint lifecycle (webhook:write): {e}");
+        }
+    }
+
+    // 4. one lookup of the TrueMoney wallet slip pm supplied.
+    //
+    // Skipped when no image is given, rather than ending the run: a lookup
+    // that finds a transfer costs a credit, so it cannot be the default, and
+    // the steps above are worth having without it. The other three SDKs skip
+    // it the same way.
+    let Ok(path) = std::env::var("SMOKE_IMAGE") else {
+        println!("SKIP  wallet slip image: set SMOKE_IMAGE to run it");
+        return finish(failed);
+    };
     let bytes = std::fs::read(&path)?;
     match client.slips().lookup(LookupRequest::image(bytes)).await {
         Err(e) => {
@@ -174,6 +200,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
+    finish(failed)
+}
+
+/// Prints the verdict and ends the process with 1 if anything failed.
+fn finish(failed: u32) -> Result<(), Box<dyn std::error::Error>> {
     println!(
         "\n{}",
         if failed == 0 {
@@ -183,4 +214,114 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     );
     std::process::exit(if failed == 0 { 0 } else { 1 });
+}
+
+/// Walks one webhook endpoint through its whole life and deletes it again.
+///
+/// Written as its own function so that every exit path runs the same cleanup:
+/// the work is done in an inner block whose error is held, the endpoint is
+/// deleted, and only then is the error returned.
+async fn endpoint_lifecycle(client: &Client) -> Result<String, Box<dyn std::error::Error>> {
+    let url = format!(
+        "https://example.com/checkslip-sdk-smoke/{}",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)?
+            .as_nanos()
+    );
+    // Only a type the API reports as subscribable is accepted here.
+    // `EventType` also holds `WebhookTest`, which the API refuses in this
+    // field with `UNKNOWN_EVENT_TYPE`: it is a type the API sends, not one you
+    // can subscribe to.
+    let req = CreateEndpoint::new(&url, [EventType::SlipChecked])
+        .description("checkslip SDK smoke test, deleted in the same run");
+    let created = match client.webhooks().endpoints().create(&req).await {
+        Ok(created) => created,
+        Err(e) => {
+            return match e.code() {
+                Some("FORBIDDEN") => Ok("skipped: this key cannot write webhooks".to_owned()),
+                Some("ENDPOINT_LIMIT_REACHED") => Ok(
+                    "skipped: the account is at its endpoint limit, so nothing was created"
+                        .to_owned(),
+                ),
+                _ => Err(e.into()),
+            };
+        }
+    };
+    let id = created.endpoint.id.clone();
+
+    let outcome = lifecycle_checks(client, &created, &url).await;
+
+    // Runs whether the checks passed or failed. A delete that fails is printed
+    // rather than returned: it must not replace the failure that led here, and
+    // it has to be said out loud because it leaves something behind on a real
+    // account. `ENDPOINT_NOT_FOUND` means the checks already deleted it.
+    if let Err(e) = client.webhooks().endpoints().delete(&id).await {
+        if e.code() != Some("ENDPOINT_NOT_FOUND") {
+            println!("      LEFT BEHIND: delete {id} failed: {e}");
+        }
+    }
+    outcome
+}
+
+/// The checks themselves, so that the caller can clean up after any of them.
+async fn lifecycle_checks(
+    client: &Client,
+    created: &EndpointWithSecret,
+    url: &str,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let endpoints = client.webhooks().endpoints();
+    let id = created.endpoint.id.as_str();
+    let mut done = Vec::new();
+
+    if created.endpoint.url != url {
+        return Err(format!("url came back as {}", created.endpoint.url).into());
+    }
+    // Whether the secret arrived is worth checking. The value itself is never
+    // printed, and `SigningSecret` keeps it out of `Debug` output too.
+    if created.secret.expose().is_empty() {
+        return Err("create returned no secret".into());
+    }
+    done.push(format!("created {id}"));
+
+    let fetched = endpoints.get(id).await?;
+    if fetched.url != url {
+        return Err(format!("get returned {}", fetched.url).into());
+    }
+    if !fetched.enabled {
+        return Err("a new endpoint should be enabled".into());
+    }
+    let hint_before = fetched.secret_hint.clone();
+
+    let note = "checkslip SDK smoke test, updated then deleted";
+    let patch = UpdateEndpoint::new().description(Some(note.to_owned()));
+    let updated = endpoints.update(id, &patch).await?;
+    if updated.description.as_deref() != Some(note) {
+        return Err("update did not return the new description".into());
+    }
+    done.push("updated".to_owned());
+
+    let rotation = endpoints.rotate_secret(id, None).await?;
+    let after = endpoints.get(id).await?;
+    if after.secret_hint == hint_before {
+        return Err("the secret hint did not change, so the secret may not have".into());
+    }
+    done.push(format!(
+        "secret rotated, old one signs until {}",
+        rotation.previous_secret_expires_at.date()
+    ));
+
+    let delivery = endpoints.send_test(id, None).await?;
+    done.push(format!("test delivery {}", delivery.id));
+
+    // Deleted here, not only by the caller, so that the delete is itself
+    // checked and the endpoint is gone before anything else runs.
+    endpoints.delete(id).await?;
+    done.push("deleted".to_owned());
+    match endpoints.get(id).await {
+        Ok(_) => return Err("the endpoint is still readable after delete".into()),
+        Err(e) if e.status() == Some(404) => done.push("gone".to_owned()),
+        Err(e) => return Err(e.into()),
+    }
+
+    Ok(done.join(", "))
 }
