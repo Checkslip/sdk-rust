@@ -56,9 +56,10 @@ pub struct Actor {
     /// Kind of actor.
     #[serde(rename = "type")]
     pub actor_type: ActorType,
-    /// Actor ID.
+    /// Actor ID. Opaque: an API key's id is a short string rather than a
+    /// UUID, so compare it or pass it on instead of parsing it.
     #[serde(default)]
-    pub id: Option<Uuid>,
+    pub id: Option<String>,
     /// The user an assistant or staff member acted for.
     #[serde(default)]
     pub on_behalf_of_user_id: Option<Uuid>,
@@ -128,8 +129,8 @@ pub struct AuditEventsParams {
     pub action: Option<String>,
     /// Kind of actor.
     pub actor_type: Option<ActorType>,
-    /// Actor ID.
-    pub actor_id: Option<Uuid>,
+    /// Actor ID, as [`Actor::id`] gives it.
+    pub actor_id: Option<String>,
     /// Channel.
     pub channel: Option<Channel>,
     /// Kind of target.
@@ -390,9 +391,9 @@ pub struct ExportCreator {
     /// Kind of actor.
     #[serde(rename = "type")]
     pub actor_type: ActorType,
-    /// Actor ID.
+    /// Actor ID, as [`Actor::id`] gives it.
     #[serde(default)]
-    pub id: Option<Uuid>,
+    pub id: Option<String>,
 }
 
 /// Summary of an evidence export file.
