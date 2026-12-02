@@ -376,10 +376,12 @@ string_enum! {
 ///
 /// The discount is fixed when the order is made, so a later change to the
 /// campaign does not move it.
+///
+/// Do not take it off `amount` again: `amount` is what the order asks for.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Discount {
-    /// Discount ID.
+    /// The discount's id, as the API sends it.
     pub id: Uuid,
     /// What share of the price on sale at that time the discount took off.
     pub percent: u8,
