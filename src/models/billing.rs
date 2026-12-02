@@ -372,6 +372,23 @@ string_enum! {
     }
 }
 
+/// A campaign discount taken off an order.
+///
+/// The discount is fixed when the order is made, so a later change to the
+/// campaign does not move it.
+///
+/// Do not take it off `amount` again: `amount` is what the order asks for.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct Discount {
+    /// The discount's id, as the API sends it.
+    pub id: Uuid,
+    /// What share of the price on sale at that time the discount took off.
+    pub percent: u8,
+    /// How much less than the price on sale at that time the order asks for.
+    pub amount: Money,
+}
+
 /// A credit package order.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
@@ -400,6 +417,13 @@ pub struct Order {
     /// `None` when the order carries no VAT.
     #[serde(default)]
     pub vat: Option<Money>,
+    /// The campaign discount already taken off the order's `amount`, fixed
+    /// when the order was made.
+    ///
+    /// Do not take it off `amount` again: `amount` is what the order asks for.
+    /// It is `None` when the order has no discount.
+    #[serde(default)]
+    pub discount: Option<Discount>,
     /// How it was paid, once paid.
     #[serde(default)]
     pub payment_method: Option<PaymentMethod>,

@@ -153,3 +153,11 @@ jobs:
       # the API always sends is a field no test has ever seen.
       - name: Compare the fixtures with the document
         run: python3 scripts/check-models.py --repo . --document openapi-published.json --fixtures
+      # check-models.py asks whether a model demands something the document does
+      # not promise. This asks the opposite, which is what Brennan asked for
+      # (pm h-mx6bobcf28b050): a field the document promises that no model here
+      # reads is a field a customer cannot get at through this SDK.
+      - name: Compare the fields the document promises with the models
+        run: python3 scripts/check-parity.py --repo . --document openapi-published.json
+      - name: Prove the parity check can fail
+        run: python3 scripts/check-parity.py --repo . --document openapi-published.json --prove
