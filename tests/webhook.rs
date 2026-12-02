@@ -8,7 +8,7 @@ use reqwest::header::{HeaderMap, HeaderValue};
 const SECRET: &str = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw8xU3ajqMAKI=";
 const MSG_ID: &str = "msg_01JC0000000000000000000000";
 
-const BODY: &str = r#"{"type":"slip.checked","timestamp":"2026-10-29T10:41:03+07:00","data":{"request_id":"0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f","outcome":"FOUND","checked_at":"2026-10-29T10:41:02+07:00","channel":"API","client_reference":"order-1042","checked_elsewhere":false,"resolved_after_pending":true,"slip":{"trans_ref":"630210534087","transferred_at":"2026-10-29T10:33:30+07:00","amount":{"satang":5000,"currency":"THB"},"sender":{"bank":{"code":"KKP","bot_code":"069","name_th":null,"name_en":"Kiatnakin Phatra Bank"},"name_th":null,"name_en":"MR. SOMCHAI J","account":"0439"},"receiver":{"kind":"BANK_ACCOUNT","bank":{"code":"GSB","bot_code":"030","name_th":null,"name_en":null},"name_th":null,"name_en":null,"account":"9681"}}}}"#;
+const BODY: &str = r#"{"type":"slip.checked","timestamp":"2026-10-29T10:41:03+07:00","data":{"request_id":"0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f","outcome":"FOUND","checked_at":"2026-10-29T10:41:02+07:00","channel":"API","client_reference":"order-1042","checked_elsewhere":false,"resolved_after_pending":true,"slip":{"trans_ref":"630210534087","transferred_at":"2026-10-29T10:33:30+07:00","amount":{"satang":5000,"currency":"THB"},"sender":{"kind":"BANK_ACCOUNT","bank":{"code":"KKP","bot_code":"069","name_th":null,"name_en":"Kiatnakin Phatra Bank"},"name_th":null,"name_en":"MR. SOMCHAI J","account":"0439"},"receiver":{"kind":"BANK_ACCOUNT","bank":{"code":"GSB","bot_code":"030","name_th":null,"name_en":null},"name_th":null,"name_en":null,"account":"9681"}}}}"#;
 
 fn now() -> i64 {
     std::time::SystemTime::now()

@@ -174,12 +174,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             match &check.slip {
                 SlipData::Summary(s) => {
-                    let kind = s.kind.as_ref();
+                    let kind = &s.kind;
                     println!(
                         "      summary · kind {kind:?} · sender_bank {:?}",
                         s.sender_bank.is_some()
                     );
-                    if kind != Some(&PartyKind::Wallet) {
+                    if kind != &PartyKind::Wallet {
                         failed += 1;
                         println!("FAIL  expected the sender kind to be WALLET, got {kind:?}");
                     }

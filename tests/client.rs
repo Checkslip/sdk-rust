@@ -1235,7 +1235,7 @@ async fn wallet_slip_decodes_without_a_bank() {
 
     let slip = check.slip.as_full().expect("full slip on FOUND");
     let sender = &slip.sender;
-    assert_eq!(sender.kind, Some(PartyKind::Wallet));
+    assert_eq!(sender.kind, PartyKind::Wallet);
     assert!(sender.bank.is_none(), "a wallet has no bank");
     assert_eq!(
         sender
@@ -1308,7 +1308,7 @@ async fn wallet_summary_decodes_without_a_sender_bank() {
 
     match &check.slip {
         SlipData::Summary(s) => {
-            assert_eq!(s.kind, Some(PartyKind::Wallet));
+            assert_eq!(s.kind, PartyKind::Wallet);
             assert!(
                 s.sender_bank.is_none(),
                 "a wallet summary has no sender bank"
@@ -1325,8 +1325,13 @@ async fn wallet_summary_decodes_without_a_sender_bank() {
     }
 }
 
-/// An answer from before these fields existed must still decode: every one of
-/// them is optional in this client even though the document calls them required.
+/// An answer from before these fields existed must still decode, for the fields
+/// that are still optional here.
+///
+/// `kind` left this test when it stopped being `Option`: every answer carries
+/// it now, so an answer without it does not decode at all rather than decoding
+/// to `None`. That is the point of the tightening, and the fixtures grew the
+/// field for it. The others stay optional and stay asserted here.
 #[tokio::test]
 async fn an_answer_without_the_wallet_fields_still_decodes() {
     let server = MockServer::start().await;
@@ -1343,7 +1348,6 @@ async fn an_answer_without_the_wallet_fields_still_decodes() {
         .unwrap();
 
     let slip = check.slip.as_full().expect("full slip on FOUND");
-    assert_eq!(slip.sender.kind, None, "no kind on an older answer");
     assert!(slip.sender.wallet.is_none());
     assert_eq!(slip.sender_note, None);
     assert_eq!(slip.transferred_at_precision, None);
