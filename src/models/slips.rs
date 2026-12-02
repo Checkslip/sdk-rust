@@ -10,13 +10,13 @@ use super::common::{DuplicateOf, SlipData};
 use crate::query::{push_list, push_opt, push_time};
 
 string_enum! {
-    /// The result of looking up a transfer with the banking system.
+    /// The result of looking up a transfer with the source.
     ///
     /// A lookup returns `FOUND`, `NOT_FOUND` or `DUPLICATE`. The
     /// other values appear in history records for requests the API answered
     /// with an error, such as an unreadable QR.
     pub enum Outcome {
-        /// The bank returned the transfer. This is the only outcome that
+        /// The source returned the transfer. This is the only outcome that
         /// uses a credit.
         Found = "FOUND",
         /// No transfer matching this slip at the time of the lookup.
@@ -25,12 +25,12 @@ string_enum! {
         /// the time we keep transfer references; see `duplicate_of`.
         Duplicate = "DUPLICATE",
         /// This outcome is not in use yet. A lookup is answered in one call,
-        /// so when the bank does not show the transfer the API answers with a
+        /// so when the source does not show the transfer the API answers with a
         /// 503 `UNAVAILABLE` error and does not look again.
         ///
         /// The value stays in the type, so existing code still compiles.
         Pending = "PENDING",
-        /// There is no definite answer from the banking system right now.
+        /// There is no definite answer from the source right now.
         /// No credit is used.
         Unavailable = "UNAVAILABLE",
         /// The QR text is not a bank slip QR.

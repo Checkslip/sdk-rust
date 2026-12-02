@@ -4,10 +4,10 @@ Official Rust client for the [Checkslip](https://checkslip.com) API.
 
 [อ่านภาษาไทย (Thai)](README.th.md)
 
-Checkslip looks up Thai bank transfers. You send the QR text from a transfer
-slip, or the slip image, and Checkslip asks the banking system for the
-transfer. The response carries what the sending bank holds: amount, time,
-sender and receiver, as far as the bank shows them. Whether that matches the
+Checkslip looks up Thai transfer slips. You send the QR text from a slip, or
+the slip image, and Checkslip asks the source for the transfer. The response
+carries what the source holds: amount, time, sender and receiver, as far as it
+shows them. Whether that matches the
 order you are selling is your decision, so compare the fields against your
 own records before you accept a payment.
 
@@ -73,7 +73,7 @@ async fn main() -> checkslip::Result<()> {
 Only `FOUND` uses a credit.
 
 A lookup is answered in one call, so `lookup` does not return
-`Outcome::Pending`. When the bank does not show the transfer you get a 503
+`Outcome::Pending`. When the source does not show the transfer you get a 503
 `UNAVAILABLE` error. The value stays in the enum, so existing code still
 compiles.
 
@@ -180,14 +180,14 @@ Quote the `request_id` when you contact support.
 
 ### No definite answer (503 `UNAVAILABLE`)
 
-A lookup the banking system does not settle comes back as `Error::Api` with
+A lookup the source does not settle comes back as `Error::Api` with
 status 503 and code `UNAVAILABLE`, and uses no credit. `unavailable_reason()`
 says why; the same word is in `problem.reason`.
 
 | Reason | What it means | `Retry-After` |
 |--------|---------------|---------------|
 | `UnavailableReason::NotSeen` | The banking system does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s |
-| `UnavailableReason::SourceDown` | No usable answer from the banking system. | 30 s |
+| `UnavailableReason::SourceDown` | No usable answer from the source. | 30 s |
 
 ```rust,no_run
 # async fn run(client: checkslip::Client) {
@@ -198,7 +198,7 @@ match client.slips().lookup(LookupRequest::qr("...")).await {
     Err(e) if e.code() == Some("UNAVAILABLE") => match e.unavailable_reason() {
         Some(UnavailableReason::NotSeen) => println!("nothing to show yet; ask again later"),
         // No reason, or one this version does not know: the same handling.
-        _ => println!("no usable answer from the banking system"),
+        _ => println!("no usable answer from the source"),
     },
     Err(e) => println!("{e}"),
 }

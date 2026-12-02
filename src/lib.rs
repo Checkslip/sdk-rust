@@ -1,10 +1,9 @@
 //! Rust client for the [Checkslip](https://checkslip.com) API.
 //!
-//! Checkslip looks up Thai bank transfers. You send the QR text from a
-//! transfer slip, or the slip image, and Checkslip asks the banking system
-//! for the transfer. You get back what the sending bank holds (amount, time,
-//! sender, receiver), as far as the bank shows them, and decide for yourself
-//! whether it matches your order.
+//! Checkslip looks up Thai transfer slips. You send the QR text from a slip,
+//! or the slip image, and Checkslip asks the source for the transfer. You get
+//! back what the source holds (amount, time, sender, receiver), as far as it
+//! shows them, and decide for yourself whether it matches your order.
 //!
 //! ```no_run
 //! use checkslip::{Client, LookupRequest, Outcome};
@@ -21,7 +20,7 @@
 //! match check.outcome {
 //!     Outcome::Found => {
 //!         let amount = check.slip.amount().map(|m| m.satang);
-//!         println!("bank has the transfer, amount in satang: {amount:?}");
+//!         println!("the source has the transfer, amount in satang: {amount:?}");
 //!     }
 //!     Outcome::Duplicate => println!(
 //!         "already checked this slip, first at {}",

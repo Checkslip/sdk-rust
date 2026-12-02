@@ -137,7 +137,7 @@ string_enum! {
         /// The banking system does not show this transfer at the time of the
         /// lookup. One made moments ago may not be there yet.
         NotSeen = "NOT_SEEN",
-        /// No usable answer from the banking system.
+        /// No usable answer from the source.
         SourceDown = "SOURCE_DOWN",
     }
 }
