@@ -4,6 +4,23 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0](https://github.com/Checkslip/sdk-rust/compare/v0.12.1...v0.13.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* `slips().get()`, `billing().orders().get()`, `billing().orders().sync()` and `billing().receipts().get()` now take `impl Display` instead of `Uuid`, so a `CHK-` or `ORD-` code, or a receipt's printed `RC-` number, can be passed as it is. A `Uuid` still goes in unchanged. What stops compiling is handing the id over as a bare `parse()` (with `unwrap()` or `?`): it can no longer tell which type to parse into (E0283). The compiler no longer checks the shape of an id, so a code meant for another endpoint now answers 404 instead of failing to compile. Name the type where you parse — `get(id.parse::<Uuid>()?)` — or bind it first (`let id: Uuid = s.parse()?;`), or pass the text as it came.
+
+### Features
+
+* take an id or its code, and carry every promised field ([6084ff7](https://github.com/Checkslip/sdk-rust/commit/6084ff77db9e79959416d5fe8314a5fedf6bc3cb))
+* take an id or its code, and carry every promised field ([82c5e4f](https://github.com/Checkslip/sdk-rust/commit/82c5e4f405574d6b4c00ac2e198155d696c15fdb))
+
+
+### Bug Fixes
+
+* say what account and account_masked hold on a wallet slip ([1f6c5bf](https://github.com/Checkslip/sdk-rust/commit/1f6c5bf03ff4bef71d0765e47434d1bc27088e3b))
+
 ## [0.12.1](https://github.com/Checkslip/sdk-rust/compare/v0.12.0...v0.12.1) (2026-12-02)
 
 
