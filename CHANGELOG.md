@@ -10,7 +10,7 @@ All notable changes to this crate are listed here. The format follows
 ### ⚠ BREAKING CHANGES
 
 * Actor::id, ExportCreator::id and AuditEventsParams::actor_id are now Option<String> instead of Option<Uuid>. Code that parsed or compared them as a Uuid has to compare strings instead.
-* Actor::id is the one of the three that nothing could have been reading successfully: it arrives inside an audit event, and those failed to decode. ExportCreator::id and AuditEventsParams::actor_id are a different case. An export someone asked for in person carries a UUID there, so EvidenceExport decoded and code reading it worked; actor_id is a filter you send, so passing a Uuid compiled and ran. Both of those have to change to strings now.
+* Of the three, only Actor::id could not have been read successfully: it arrives inside an audit event, and those failed to decode. ExportCreator::id and AuditEventsParams::actor_id are a different case. An export a person asked for carries a UUID there, so EvidenceExport decoded and code reading it worked; actor_id is a filter you send, so passing a Uuid compiled and ran. Both of those have to change to strings now.
 
 ### Bug Fixes
 
