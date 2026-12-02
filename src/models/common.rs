@@ -127,10 +127,11 @@ pub struct Party {
     pub name_en: Option<String>,
     /// The last 4 digits of the account as the bank shows them. It can be
     /// `None` when the bank sends no number, or when the data was erased (see
-    /// [`Slip::names_erased`]). When `kind` is `WALLET`, it is the last 4
-    /// digits of the wallet's phone number. Different accounts can share the
-    /// same last 4 digits, so do not use it on its own to identify an account.
-    /// Read it only when it is present.
+    /// [`Slip::names_erased`]). Different accounts can share the same last 4
+    /// digits, so do not use it on its own to identify an account.
+    ///
+    /// When `kind` is `WALLET`, it is the last 4 digits of the wallet's phone
+    /// number.
     pub account: Option<String>,
     /// The account number with most digits hidden, in a fixed shape that
     /// follows the account's length: xxx-x-xxxxx-x for a 10-digit account and
@@ -141,10 +142,12 @@ pub struct Party {
     /// The same transfer always gives the same value. It can be `None` when the
     /// bank shows no digit, or when the data was erased (see
     /// [`Slip::names_erased`]). Do not use it on its own to identify an
-    /// account. When `kind` is `WALLET`, this is the wallet's phone number with
-    /// digits hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the
-    /// digits you see are the ones its source shows, and we never add one. It
-    /// is `None` when the source sends no number, or sends one that is not a
+    /// account.
+    ///
+    /// When `kind` is `WALLET`, this is the wallet's phone number with digits
+    /// hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits
+    /// you see are the ones its source shows, and we never add one. It is
+    /// `None` when the source sends no number, or sends one that is not a
     /// 10-digit phone number, because we never guess the missing digits. Read
     /// it only when it is present.
     #[serde(default)]
@@ -185,10 +188,12 @@ pub struct Receiver {
     /// The last 4 digits of the receiver's account as the bank shows them. It
     /// can be `None` when the bank sends no number, when `kind` is neither
     /// `BANK_ACCOUNT` nor `WALLET` because the destination is not an account,
-    /// or when the data was erased (see [`Slip::names_erased`]). When `kind` is
-    /// `WALLET`, it is the last 4 digits of the wallet's phone number.
-    /// Different accounts can share the same last 4 digits, so do not use it on
-    /// its own to identify an account. Read it only when it is present.
+    /// or when the data was erased (see [`Slip::names_erased`]). Different
+    /// accounts can share the same last 4 digits, so do not use it on its own
+    /// to identify an account.
+    ///
+    /// When `kind` is `WALLET`, it is the last 4 digits of the wallet's phone
+    /// number.
     pub account: Option<String>,
     /// The account number with most digits hidden, in a fixed shape that
     /// follows the account's length: xxx-x-xxxxx-x for a 10-digit account and
@@ -199,12 +204,14 @@ pub struct Receiver {
     /// The same transfer always gives the same value. It can be `None` when the
     /// bank shows no digit, when `kind` is neither `BANK_ACCOUNT` nor `WALLET`,
     /// or when the data was erased (see [`Slip::names_erased`]). Do not use it
-    /// on its own to identify an account. When `kind` is `WALLET`, this is the
-    /// wallet's phone number with digits hidden, in the shape xxx-xxx-xxxx, for
-    /// example 087-xxx-7711; the digits you see are the ones its source shows,
-    /// and we never add one. It is `None` when the source sends no number, or
-    /// sends one that is not a 10-digit phone number, because we never guess
-    /// the missing digits. Read it only when it is present.
+    /// on its own to identify an account.
+    ///
+    /// When `kind` is `WALLET`, this is the wallet's phone number with digits
+    /// hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the digits
+    /// you see are the ones its source shows, and we never add one. It is
+    /// `None` when the source sends no number, or sends one that is not a
+    /// 10-digit phone number, because we never guess the missing digits. Read
+    /// it only when it is present.
     #[serde(default)]
     pub account_masked: Option<String>,
 }
