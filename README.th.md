@@ -46,10 +46,7 @@ async fn main() -> checkslip::Result<()> {
     match check.outcome {
         Outcome::Found => {
             let slip = check.slip.as_full().expect("FOUND มีข้อมูลเต็ม");
-            println!(
-                "{} สตางค์ จาก {}",
-                slip.amount.satang, slip.sender.bank.code
-            );
+            println!("{} สตางค์ {}", slip.amount.satang, slip.amount.currency);
         }
         Outcome::Duplicate => println!(
             "ตรวจใบนี้ไปแล้ว ครั้งแรกเมื่อ {}",

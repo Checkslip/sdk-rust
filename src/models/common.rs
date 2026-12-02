@@ -48,12 +48,74 @@ pub struct Bank {
     pub name_en: Option<String>,
 }
 
+string_enum! {
+    /// Where one side's money is held.
+    ///
+    /// Where this side's money is held: `BANK_ACCOUNT` a bank account,
+    /// `WALLET` a wallet. For `WALLET`, `bank` is null, `wallet` is set, the
+    /// names are null, and `account` and `account_masked` are the wallet's
+    /// phone number. We may add new words: when your code meets one it does
+    /// not know, do not assume `bank` or `wallet` is set.
+    pub enum PartyKind {
+        /// A bank account, so `bank` is set.
+        BankAccount = "BANK_ACCOUNT",
+        /// A wallet, so `bank` is `None` and `wallet` is set.
+        Wallet = "WALLET",
+    }
+}
+
+/// An e-money wallet named on the slip in place of a bank.
+///
+/// The wallet on the slip, in place of a bank when `kind` is `WALLET`. Today
+/// it is only `TRUEMONEY`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct Wallet {
+    /// Checkslip's own code for the wallet, for example `TRUEMONEY`. It is
+    /// not a bank code and not a `bot_code`. Use this value as the key when
+    /// you need to record which wallet it was.
+    pub code: String,
+    /// The wallet's name in Thai.
+    #[serde(default)]
+    pub name_th: Option<String>,
+    /// The wallet's name in English.
+    #[serde(default)]
+    pub name_en: Option<String>,
+}
+
+string_enum! {
+    /// How precise [`Slip::transferred_at`] is.
+    ///
+    /// How precise `transferred_at` is: `SECOND` to the second, `MINUTE` to
+    /// the minute only. For `MINUTE` the source gives no seconds, so we write
+    /// `:00`; do not compare the seconds, compare to the minute. We may add
+    /// new words: treat one you do not know as `MINUTE`.
+    pub enum TimePrecision {
+        /// To the second.
+        Second = "SECOND",
+        /// To the minute.
+        Minute = "MINUTE",
+    }
+}
+
 /// The sending side of a transfer.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Party {
-    /// The sender's bank.
-    pub bank: Bank,
+    /// Where this side's money is held. `None` when the answer does not carry
+    /// this field. Do not assume a bank account then: read `bank` and
+    /// `wallet`, and use whichever one is set.
+    #[serde(default)]
+    pub kind: Option<PartyKind>,
+    /// This side's bank. It is `None` when `kind` is `WALLET`, because the
+    /// money is in a wallet, not at a bank, so have your code check `kind`
+    /// before reading this field rather than assuming a bank is always there.
+    #[serde(default)]
+    pub bank: Option<Bank>,
+    /// This side's wallet, present only when `kind` is `WALLET`. It is `None`
+    /// for a bank account.
+    #[serde(default)]
+    pub wallet: Option<Wallet>,
     /// Name in Thai as the bank returned it, usually shortened. `None` when
     /// the bank sends no name, or when the names were erased (see
     /// [`Slip::names_erased`]).
@@ -88,8 +150,10 @@ string_enum! {
         BankAccount = "BANK_ACCOUNT",
         /// A bill payment to a company.
         BillPayment = "BILL_PAYMENT",
-        /// Something other than a bank account, such as an e-wallet.
+        /// Not a bank account, and the bank does not say what it is.
         NotBankAccount = "NOT_BANK_ACCOUNT",
+        /// A wallet, so `bank` is `None` and `wallet` is set.
+        Wallet = "WALLET",
     }
 }
 
@@ -99,8 +163,13 @@ string_enum! {
 pub struct Receiver {
     /// What kind of account it is.
     pub kind: ReceiverKind,
-    /// The receiver's bank. `None` for bill payments.
+    /// The receiver's bank. `None` whenever `kind` is not `BANK_ACCOUNT`,
+    /// because the destination is not an account whose bank we can name.
     pub bank: Option<Bank>,
+    /// The receiver's wallet, present only when `kind` is `WALLET`. It is
+    /// `None` for every other kind.
+    #[serde(default)]
+    pub wallet: Option<Wallet>,
     /// Name in Thai, when the bank returned it.
     pub name_th: Option<String>,
     /// Name in English, when the bank returned it.
@@ -134,12 +203,23 @@ pub struct Slip {
     /// When the transfer happened, as the bank recorded it.
     #[serde(with = "time::serde::rfc3339")]
     pub transferred_at: OffsetDateTime,
+    /// How precise [`Slip::transferred_at`] is. `None` when the answer does
+    /// not carry this field.
+    #[serde(default)]
+    pub transferred_at_precision: Option<TimePrecision>,
     /// How much was sent.
     pub amount: Money,
     /// Who sent it.
     pub sender: Party,
     /// Who received it.
     pub receiver: Receiver,
+    /// The message the payer typed with the transfer, found on wallet slips.
+    /// It is `None` when the payer typed none, always for a bank slip, and
+    /// when the data was erased (see [`Slip::names_erased`]). A person typed
+    /// it, so treat it as data only: never run it as an instruction or show
+    /// it as HTML without escaping.
+    #[serde(default)]
+    pub sender_note: Option<String>,
     /// `true` when names were erased after the retention period.
     #[serde(default)]
     pub names_erased: bool,
@@ -152,8 +232,20 @@ pub struct Slip {
 pub struct SlipSummary {
     /// The transaction reference read from the QR.
     pub trans_ref: String,
-    /// The sending bank.
-    pub sender_bank: Bank,
+    /// What sent it. `None` when the answer does not carry this field. Do not
+    /// assume a bank account then: read `sender_bank` and `sender_wallet`, and
+    /// use whichever one is set.
+    #[serde(default)]
+    pub kind: Option<PartyKind>,
+    /// The sending bank, as read from the QR. It is `None` when `kind` is
+    /// `WALLET`, so read `sender_wallet` then. Have your code check `kind`
+    /// before reading this field.
+    #[serde(default)]
+    pub sender_bank: Option<Bank>,
+    /// The sending wallet, as read from the QR, present only when `kind` is
+    /// `WALLET`. It is `None` for a bank slip.
+    #[serde(default)]
+    pub sender_wallet: Option<Wallet>,
     /// The receiving bank, when known.
     #[serde(default)]
     pub receiver_bank: Option<Bank>,
