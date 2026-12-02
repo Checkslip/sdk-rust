@@ -1,0 +1,41 @@
+{
+  "request_id": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
+  "outcome": "FOUND",
+  "checked_at": "2026-10-29T10:41:02+07:00",
+  "slip": {
+    "trans_ref": "630210534087",
+    "transferred_at": "2026-10-29T10:33:30+07:00",
+    "amount": {
+      "satang": 5000,
+      "currency": "THB"
+    },
+    "sender": {
+      "bank": null,
+      "name_th": null,
+      "name_en": null,
+      "account": "7711",
+      "account_masked": "087-xxx-7711",
+      "kind": "WALLET",
+      "wallet": {
+        "code": "TRUEMONEY",
+        "name_th": "ทรูมันนี่ วอลเล็ท",
+        "name_en": "TrueMoney Wallet"
+      }
+    },
+    "receiver": {
+      "kind": "BANK_ACCOUNT",
+      "bank": {
+        "code": "GSB",
+        "bot_code": "030",
+        "name_th": "ธนาคารออมสิน",
+        "name_en": "Government Savings Bank"
+      },
+      "name_th": "นางสาว สมหญิง ร",
+      "name_en": "MISS SOMYING R",
+      "account": "9681",
+      "account_masked": "xxx-x-xx968-1"
+    },
+    "sender_note": "ค่าอาหาร",
+    "transferred_at_precision": "MINUTE"
+  }
+}

@@ -25,7 +25,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 slip.amount.satang % 100
             );
             println!("sent at:    {}", slip.transferred_at);
-            println!("from bank:  {}", slip.sender.bank.code);
+            match (&slip.sender.bank, &slip.sender.wallet) {
+                (Some(bank), _) => println!("from bank:   {}", bank.code),
+                (_, Some(wallet)) => println!("from wallet: {}", wallet.code),
+                (None, None) => println!("from:        kind {:?}", slip.sender.kind),
+            }
         }
     }
     Ok(())

@@ -52,10 +52,7 @@ async fn main() -> checkslip::Result<()> {
                 .slip
                 .as_full()
                 .expect("FOUND carries the full record");
-            println!(
-                "{} satang from {}",
-                slip.amount.satang, slip.sender.bank.code
-            );
+            println!("{} satang {}", slip.amount.satang, slip.amount.currency);
         }
         Outcome::Duplicate => println!(
             "already checked this slip, first at {}",

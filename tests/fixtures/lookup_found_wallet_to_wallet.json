@@ -1,0 +1,42 @@
+{
+  "request_id": "019ad3c2-5b7e-7c41-9a0e-3f2b8d1c4e55",
+  "code": "CHK-7K3M9-QX2HX",
+  "outcome": "FOUND",
+  "checked_at": "2026-12-02T18:20:11+07:00",
+  "slip": {
+    "trans_ref": "50058987249089",
+    "transferred_at": "2026-10-03T11:52:00+07:00",
+    "transferred_at_precision": "MINUTE",
+    "amount": {
+      "satang": 100,
+      "currency": "THB"
+    },
+    "sender": {
+      "kind": "WALLET",
+      "bank": null,
+      "wallet": {
+        "code": "TRUEMONEY",
+        "name_th": "ทรูมันนี่ วอลเล็ท",
+        "name_en": "TrueMoney Wallet"
+      },
+      "name_th": null,
+      "name_en": null,
+      "account": "7711",
+      "account_masked": "087-xxx-7711"
+    },
+    "receiver": {
+      "kind": "WALLET",
+      "bank": null,
+      "wallet": {
+        "code": "TRUEMONEY",
+        "name_th": "ทรูมันนี่ วอลเล็ท",
+        "name_en": "TrueMoney Wallet"
+      },
+      "name_th": null,
+      "name_en": null,
+      "account": "9754",
+      "account_masked": "097-xxx-9754"
+    },
+    "sender_note": "ค่าอาหาร"
+  }
+}
