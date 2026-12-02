@@ -14,7 +14,7 @@ use checkslip::{
     ApiRequestsParams, Channel, Client, CountBucket, CountSlipsParams, CreateEndpoint,
     CreateEvidenceExport, CreditEntry, CreditReason, CustomerFreeReason, DisabledReason, Endpoint,
     FreeReason, LedgerParams, ListDeliveriesParams, ListSlipsParams, LookupRequest, OrdersParams,
-    UpdateEndpoint, UsageBucket, UsageCounts, UsageParams,
+    Outcome, UpdateEndpoint, UsageBucket, UsageCounts, UsageParams,
 };
 use serde_json::json;
 use wiremock::matchers::{method, path};
@@ -209,12 +209,7 @@ async fn an_order_carries_the_vat_inside_its_amount() {
         .mount(&server)
         .await;
 
-    let order = client(&server)
-        .billing()
-        .orders()
-        .get(id.parse().unwrap())
-        .await
-        .unwrap();
+    let order = client(&server).billing().orders().get(id).await.unwrap();
     // 13.02 is the VAT within 199.00, not a surcharge on it, which is what
     // the field's documentation promises.
     assert_eq!(order.amount.satang, 19900);
@@ -239,10 +234,13 @@ async fn an_order_without_vat_leaves_the_field_empty() {
         .mount(&server)
         .await;
 
+    // A `Uuid` still goes in, which is what every caller wrote before the
+    // parameter widened; only a bare `parse()` had to change.
+    let order_id: uuid::Uuid = id.parse().unwrap();
     let order = client(&server)
         .billing()
         .orders()
-        .get(id.parse().unwrap())
+        .get(order_id)
         .await
         .unwrap();
     // `None` rather than zero, so a caller can tell "no VAT" from "zero VAT".
@@ -259,6 +257,7 @@ async fn accepted_is_not_an_error() {
                 .insert_header("retry-after", "5")
                 .set_body_json(json!({
                     "request_id": "0192d4e0-0000-7000-8000-0000000000a1",
+                    "code": "CHK-7K3M9-QX2HW",
                     "outcome": "PENDING",
                     "checked_at": "2026-10-29T10:41:02+07:00",
                     "slip": {
@@ -287,6 +286,7 @@ async fn a_payload_with_unmodelled_fields_still_parses() {
         .and(path("/api/slips/lookup"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
             "request_id": "0192d4e0-0000-7000-8000-0000000000a1",
+            "code": "CHK-7K3M9-QX2HW",
             "outcome": "NOT_FOUND",
             "checked_at": "2026-10-29T10:41:02+07:00",
             "slip": {
@@ -502,4 +502,31 @@ fn credit_reason_carries_account_restored_and_an_unknown_reason() {
         entry("SOMETHING_ADDED_LATER").reason,
         CreditReason::Unknown("SOMETHING_ADDED_LATER".to_owned()),
     );
+}
+
+#[tokio::test]
+async fn a_chk_code_reaches_the_url_as_it_was_written() {
+    // The point of the widened parameter: a customer holding a `CHK-` code,
+    // which is what the dashboard and the receipt show them, can call the SDK
+    // with it. Before this it only took a `Uuid`, so that customer could not
+    // use the method at all.
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/api/slips/CHK-7K3M9-QX2HW"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "request_id": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f",
+            "code": "CHK-7K3M9-QX2HW",
+            "outcome": "FOUND",
+            "checked_at": "2026-11-01T00:00:00Z",
+            "channel": "API"
+        })))
+        .mount(&server)
+        .await;
+
+    let record = client(&server)
+        .slips()
+        .get("CHK-7K3M9-QX2HW")
+        .await
+        .unwrap();
+    assert_eq!(record.outcome, Outcome::Found);
 }

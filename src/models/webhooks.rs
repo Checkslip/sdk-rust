@@ -473,6 +473,11 @@ pub struct SlipCheckedData {
     /// code that reads it keeps working.
     #[serde(default)]
     pub resolved_after_pending: bool,
+    /// No longer used; new messages do not have it. You may see it only when
+    /// a message first sent before 9 Nov 2026 is sent again. Do not base any
+    /// decision on it.
+    #[serde(default)]
+    pub checked_elsewhere: Option<bool>,
 }
 
 /// The `data` of a `webhook.test` message.

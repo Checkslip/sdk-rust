@@ -182,8 +182,17 @@ impl Slips {
         self.client.send_json(spec).await
     }
 
-    /// One lookup from the history, by its `request_id`.
-    pub async fn get(&self, request_id: Uuid) -> Result<SlipCheckRecord> {
+    /// One lookup from the history, by its `request_id` or its `CHK-` code.
+    ///
+    /// The lookup's `request_id` or its `CHK-` code (any case, dashes or
+    /// spaces optional). An unknown value, a mistyped code, another kind's
+    /// code such as `ORD-`, and another account's `request_id` or code all
+    /// answer the same 404, which never says whether one exists.
+    ///
+    /// Pass a [`Uuid`] or the code as text: the parameter is
+    /// `impl Display`, so both compile, and the API accepts only the values
+    /// named above.
+    pub async fn get(&self, request_id: impl std::fmt::Display) -> Result<SlipCheckRecord> {
         self.client
             .get_json(&["api", "slips", &request_id.to_string()], Vec::new())
             .await

@@ -136,10 +136,21 @@ async fn spec_examples_decode() {
         }
         other => panic!("expected summary, got {other:?}"),
     }
+    // The code reaches the caller, which is the point of carrying it: it is
+    // what a customer shows a person and what they can type back to open the
+    // lookup, in place of the request_id.
+    assert_eq!(dup.code, "CHK-9B1DM-5PXC4");
+    let first = dup.duplicate_of.unwrap();
     assert_eq!(
-        dup.duplicate_of.unwrap().request_id.to_string(),
+        first.request_id.to_string(),
         "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f"
     );
+    // And the code of the first lookup is absent from this fixture, which is
+    // the shape the document describes: it is null once that lookup is past
+    // your history. Without `serde(default)` the whole answer would fail to
+    // decode here rather than hand back `None` (checkslip/verify
+    // h-mx6b9lb0983e41 confirmed only this one is nullable).
+    assert_eq!(first.code, None);
 }
 
 #[tokio::test]
@@ -409,6 +420,12 @@ async fn bad_success_body_is_a_decode_error() {
 fn record(id_suffix: u32, outcome: &str) -> Value {
     json!({
         "request_id": format!("0192d4e0-7c1a-7b3e-9f00-{id_suffix:012}"),
+        // Every record carries the same code, which a real page would not do,
+        // because no test here reads it and the last character of a code is a
+        // check: a code made up per row would be an invalid value sitting in a
+        // test whose job is to prove decoding. This one is the document's own
+        // `found` example.
+        "code": "CHK-7K3M9-QX2HW",
         "outcome": outcome,
         "checked_at": "2026-10-29T10:41:02+07:00",
         "channel": "API",
