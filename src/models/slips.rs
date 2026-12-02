@@ -93,10 +93,15 @@ string_enum! {
 /// Checkslip returns what the sending bank has. Whether to accept the
 /// payment is your decision: compare `slip` against your own order (amount,
 /// receiver, time).
-/// latency_ms, upstream_ms and checked_elsewhere are deliberately absent:
-/// they left the Checkslip API, so this crate does not carry them here. A
-/// replayed webhook message can still carry checked_elsewhere, so
-/// [`SlipCheckedData`](crate::SlipCheckedData) does have it.
+///
+/// Only [`SlipCheckedData`](crate::SlipCheckedData) carries
+/// `checked_elsewhere`: a webhook message first sent before 9 Nov 2026 can
+/// still arrive with it.
+// Two fields that once sat beside it are left unnamed here on purpose. They
+// have no x-public anywhere in the contract, so they are internal names, and
+// printing them on docs.rs would hand a customer a word they can never use —
+// one of them would also say something about how we reach the banks
+// (checkslip/proofreader h-mx6cd51z7aee62).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct SlipCheck {
