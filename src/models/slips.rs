@@ -15,6 +15,19 @@ string_enum! {
     /// A lookup returns `FOUND`, `NOT_FOUND` or `DUPLICATE`. The
     /// other values appear in history records for requests the API answered
     /// with an error, such as an unreadable QR.
+    ///
+    /// The set is open: the API can add a value here later. Treat a value your
+    /// code does not know as not FOUND; it does not say the transfer happened.
+    /// Test for `Found`, because a test written against `NotFound` lets a new
+    /// value count as a payment.
+    ///
+    /// ```
+    /// # use checkslip::Outcome;
+    /// # let outcome = Outcome::Found;
+    /// if outcome == Outcome::Found {
+    ///     // the source showed the transfer
+    /// }
+    /// ```
     pub enum Outcome {
         /// The source returned the transfer. This is the only outcome that
         /// uses a credit.
