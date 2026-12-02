@@ -216,13 +216,13 @@ pub struct Receiver {
     pub account_masked: Option<String>,
 }
 
-/// The full transfer record the banking system returned.
+/// The full transfer record the source returned.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Slip {
     /// The bank's transaction reference.
     pub trans_ref: String,
-    /// When the transfer happened, as the bank recorded it.
+    /// When the transfer happened, as the source recorded it.
     #[serde(with = "time::serde::rfc3339")]
     pub transferred_at: OffsetDateTime,
     /// How precise [`Slip::transferred_at`] is. `None` when the answer does
