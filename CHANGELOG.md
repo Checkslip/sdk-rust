@@ -4,6 +4,18 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0](https://github.com/Checkslip/sdk-rust/compare/v0.13.0...v0.14.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* Actor::id, ExportCreator::id and AuditEventsParams::actor_id are now Option<String> instead of Option<Uuid>. Code that parsed or compared them as a Uuid has to compare strings instead.
+* Of the three, only Actor::id could not have been read successfully: it arrives inside an audit event, and those failed to decode. ExportCreator::id and AuditEventsParams::actor_id are a different case. An export a person asked for carries a UUID there, so EvidenceExport decoded and code reading it worked; actor_id is a filter you send, so passing a Uuid compiled and ran. Both of those have to change to strings now.
+
+### Bug Fixes
+
+* read the audit event list again: a single event whose actor is an API key stopped the whole list from being read ([b28f7a2](https://github.com/Checkslip/sdk-rust/commit/b28f7a24381915e6102f53c3ca868a46ff6bf272))
+
 ## [0.13.0](https://github.com/Checkslip/sdk-rust/compare/v0.12.1...v0.13.0) (2026-12-02)
 
 
