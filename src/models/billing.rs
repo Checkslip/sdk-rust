@@ -28,7 +28,7 @@ pub struct Balance {
     pub account_id: Uuid,
     /// All the credits the account has now, the sum of `credits_left` over
     /// every lot in `lots`. A slip lookup (looking up the transfer's data with
-    /// the bank) uses 1 credit only when a matching transfer is found.
+    /// the source) uses 1 credit only when a matching transfer is found.
     pub credits: u64,
     /// `true` when `credits` is below `threshold`, meaning credits are running
     /// low. It is the same rule as the low-credit email and the web app, so
