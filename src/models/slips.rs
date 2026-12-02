@@ -93,13 +93,26 @@ string_enum! {
 /// Checkslip returns what the sending bank has. Whether to accept the
 /// payment is your decision: compare `slip` against your own order (amount,
 /// receiver, time).
-/// latency_ms, upstream_ms and checked_elsewhere are deliberately absent:
-/// they left the Checkslip API, so this crate does not carry them.
+///
+/// Only [`SlipCheckedData`](crate::SlipCheckedData) carries
+/// `checked_elsewhere`: a webhook message first sent before 9 Nov 2026 can
+/// still arrive with it.
+// Two fields that once sat beside it are left unnamed here on purpose. They
+// have no x-public anywhere in the contract, so they are internal names, and
+// printing them on docs.rs would hand a customer a word they can never use —
+// one of them would also say something about how we reach the banks
+// (checkslip/proofreader h-mx6cd51z7aee62).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct SlipCheck {
     /// ID of this lookup. Use it with [`Slips::get`](crate::resources::Slips::get).
     pub request_id: Uuid,
+    /// The lookup's code for people (`CHK-XXXXX-XXXXX`), to show and to open
+    /// the lookup instead of `request_id`. Its last character is a check: one
+    /// wrong character finds nothing and never opens a different lookup. The
+    /// exceptions are `I` and `L`, read as `1`, and `O`, read as `0` (a real
+    /// code has none of those, nor `U`).
+    pub code: String,
     /// What the bank said.
     pub outcome: Outcome,
     /// When Checkslip asked the bank.
@@ -133,6 +146,12 @@ string_enum! {
 pub struct SlipCheckRecord {
     /// ID of the lookup.
     pub request_id: Uuid,
+    /// The lookup's code for people (`CHK-XXXXX-XXXXX`), to show and to open
+    /// the lookup instead of `request_id`. Its last character is a check: one
+    /// wrong character finds nothing and never opens a different lookup. The
+    /// exceptions are `I` and `L`, read as `1`, and `O`, read as `0` (a real
+    /// code has none of those, nor `U`).
+    pub code: String,
     /// What the bank said, or why the request failed.
     pub outcome: Outcome,
     /// When it ran.

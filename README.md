@@ -115,12 +115,14 @@ let banks = client.banks().list().await?; // needs no API key
 
 | Group | Reached through | Calls |
 |-------|-----------------|-------|
-| Lookups and history | `client.slips()` | `lookup`, `get`, `list`, `list_all`, `counts`, and `exports()` with `create`, `get`, `download_part` |
+| Lookups and history | `client.slips()` | `lookup`, `get`, `list`, `list_all`, `counts`, and `exports()` (not available yet) with `create`, `get`, `download_part` |
 | Banks | `client.banks()` | `list` |
 | Billing | `client.billing()` | `balance().get`, `info()` with `get` and `update`, `packages().list`, `ledger()` with `list` and `list_all`, `orders()` with `list`, `list_all`, `get`, `sync`, `receipts()` with `list`, `list_all`, `get` |
 | Usage | `client.usage()` | `get` |
 | Audit | `client.audit()` | `events()` with `list`, `list_all`, `get`; `requests()` the same; `exports()` with `list`, `list_all`, `create`, `get`, `download` |
 | Webhooks | `client.webhooks()` | `verify`, `event_types().list`, `endpoints()` with `list`, `list_all`, `create`, `get`, `update`, `delete`, `recover`, `rotate_secret`, `send_test`, and `deliveries()` with `list`, `list_all`, `get`, `redeliver` |
+
+`slips().exports()`: Not available yet: the API does not accept this request, so calling it returns an error.
 
 The same names, in the same shape, are in the JavaScript, Go and PHP clients.
 

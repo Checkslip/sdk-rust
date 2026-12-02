@@ -125,21 +125,28 @@ pub struct Party {
     /// when the bank sends no name, or when the names were erased (see
     /// [`Slip::names_erased`]).
     pub name_en: Option<String>,
-    /// The last 4 digits of the account as the bank shows them. `None` when
-    /// the bank sends no number, or when the data was erased (see
-    /// [`Slip::names_erased`]). Different accounts can share the same last 4
-    /// digits, so do not use it on its own to identify an account.
+    /// The last 4 digits of the account as the bank shows them. It can be
+    /// `None` when the bank sends no number, or when the data was erased (see
+    /// [`Slip::names_erased`]). When `kind` is `WALLET`, it is the last 4
+    /// digits of the wallet's phone number. Different accounts can share the
+    /// same last 4 digits, so do not use it on its own to identify an account.
+    /// Read it only when it is present.
     pub account: Option<String>,
     /// The account number with most digits hidden, in a fixed shape that
-    /// follows the account's length: `xxx-x-xxxxx-x` for a 10-digit account and
-    /// `xxx-x-xxxxx-xxx` for a 12-digit one. The digits you see are the ones
-    /// the bank itself shows, in their real places in the account number. Which
+    /// follows the account's length: xxx-x-xxxxx-x for a 10-digit account and
+    /// xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are the ones the
+    /// bank itself shows, in their real places in the account number. Which
     /// digits, and how many, depends on the account holder's bank, because each
-    /// bank hides different digits, for example `xxx-x-x1234-x` or
-    /// `12x-x-xx345-6`. The same transfer always gives the same value. `None`
-    /// when the bank shows no digit, or when the data was erased (see
+    /// bank hides different digits, for example xxx-x-x1234-x or 12x-x-xx345-6.
+    /// The same transfer always gives the same value. It can be `None` when the
+    /// bank shows no digit, or when the data was erased (see
     /// [`Slip::names_erased`]). Do not use it on its own to identify an
-    /// account.
+    /// account. When `kind` is `WALLET`, this is the wallet's phone number with
+    /// digits hidden, in the shape xxx-xxx-xxxx, for example 087-xxx-7711; the
+    /// digits you see are the ones its source shows, and we never add one. It
+    /// is `None` when the source sends no number, or sends one that is not a
+    /// 10-digit phone number, because we never guess the missing digits. Read
+    /// it only when it is present.
     #[serde(default)]
     pub account_masked: Option<String>,
 }
@@ -175,22 +182,29 @@ pub struct Receiver {
     pub name_th: Option<String>,
     /// Name in English, when the bank returned it.
     pub name_en: Option<String>,
-    /// The last 4 digits of the receiver's account as the bank shows them.
-    /// `None` when the bank sends no number, when `kind` is not `BANK_ACCOUNT`
-    /// because the destination is not a bank account, or when the data was
-    /// erased (see [`Slip::names_erased`]). Different accounts can share the
-    /// same last 4 digits, so do not use it on its own to identify an account.
+    /// The last 4 digits of the receiver's account as the bank shows them. It
+    /// can be `None` when the bank sends no number, when `kind` is neither
+    /// `BANK_ACCOUNT` nor `WALLET` because the destination is not an account,
+    /// or when the data was erased (see [`Slip::names_erased`]). When `kind` is
+    /// `WALLET`, it is the last 4 digits of the wallet's phone number.
+    /// Different accounts can share the same last 4 digits, so do not use it on
+    /// its own to identify an account. Read it only when it is present.
     pub account: Option<String>,
     /// The account number with most digits hidden, in a fixed shape that
-    /// follows the account's length: `xxx-x-xxxxx-x` for a 10-digit account and
-    /// `xxx-x-xxxxx-xxx` for a 12-digit one. The digits you see are the ones
-    /// the bank itself shows, in their real places in the account number. Which
+    /// follows the account's length: xxx-x-xxxxx-x for a 10-digit account and
+    /// xxx-x-xxxxx-xxx for a 12-digit one. The digits you see are the ones the
+    /// bank itself shows, in their real places in the account number. Which
     /// digits, and how many, depends on the account holder's bank, because each
-    /// bank hides different digits, for example `xxx-x-x1234-x` or
-    /// `12x-x-xx345-6`. The same transfer always gives the same value. `None`
-    /// when the bank shows no digit, when `kind` is not `BANK_ACCOUNT`, or when the data was erased (see
-    /// [`Slip::names_erased`]). Do not use it on its own to identify an
-    /// account.
+    /// bank hides different digits, for example xxx-x-x1234-x or 12x-x-xx345-6.
+    /// The same transfer always gives the same value. It can be `None` when the
+    /// bank shows no digit, when `kind` is neither `BANK_ACCOUNT` nor `WALLET`,
+    /// or when the data was erased (see [`Slip::names_erased`]). Do not use it
+    /// on its own to identify an account. When `kind` is `WALLET`, this is the
+    /// wallet's phone number with digits hidden, in the shape xxx-xxx-xxxx, for
+    /// example 087-xxx-7711; the digits you see are the ones its source shows,
+    /// and we never add one. It is `None` when the source sends no number, or
+    /// sends one that is not a 10-digit phone number, because we never guess
+    /// the missing digits. Read it only when it is present.
     #[serde(default)]
     pub account_masked: Option<String>,
 }
@@ -307,6 +321,13 @@ impl SlipData {
 pub struct DuplicateOf {
     /// `request_id` of that check.
     pub request_id: Uuid,
+    /// The lookup's code for people (`CHK-XXXXX-XXXXX`), to show and to open
+    /// the lookup instead of `request_id`. Its last character is a check: one
+    /// wrong character finds nothing and never opens a different lookup. The
+    /// exceptions are `I` and `L`, read as `1`, and `O`, read as `0` (a real
+    /// code has none of those, nor `U`). It is `None` once that first lookup is past your history.
+    #[serde(default)]
+    pub code: Option<String>,
     /// When that check ran.
     #[serde(with = "time::serde::rfc3339")]
     pub checked_at: OffsetDateTime,
