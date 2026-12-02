@@ -13,7 +13,6 @@ All notable changes to this crate are listed here. The format follows
 
 ### Features
 
-* take an id or its code, and carry every promised field ([6084ff7](https://github.com/Checkslip/sdk-rust/commit/6084ff77db9e79959416d5fe8314a5fedf6bc3cb))
 * take an id or its code, and carry every promised field ([82c5e4f](https://github.com/Checkslip/sdk-rust/commit/82c5e4f405574d6b4c00ac2e198155d696c15fdb))
 
 
