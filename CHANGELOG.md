@@ -4,6 +4,17 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0](https://github.com/Checkslip/sdk-rust/compare/v0.11.1...v0.12.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* `Party.bank` and `SlipSummary.sender_bank` are now `Option<Bank>`. A transfer from a wallet has no bank, so the API sends null, and code that reads the bank without unwrapping no longer compiles. Check `kind` first — it can be `None` — and read `wallet` when `kind` is `WALLET`.
+
+### Features
+
+* accept wallet slips from verify 0.82.0 ([462cfea](https://github.com/Checkslip/sdk-rust/commit/462cfeac3835e6d9afe66777e6d422164a5de14b))
+
 ## [0.11.1](https://github.com/Checkslip/sdk-rust/compare/v0.11.0...v0.11.1) (2026-12-01)
 
 
