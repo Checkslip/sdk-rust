@@ -1,5 +1,4 @@
 use reqwest::Method;
-use uuid::Uuid;
 
 use crate::client::{Client, RequestSpec};
 use crate::error::Result;
@@ -170,8 +169,17 @@ impl BillingOrders {
         })
     }
 
-    /// One order.
-    pub async fn get(&self, order_id: Uuid) -> Result<Order> {
+    /// One order, by its `id` or its `ORD-` code.
+    ///
+    /// The order's `id` or its `ORD-` code (any case, dashes optional). An
+    /// unknown value, a mistyped code, another kind's code such as `CHK-`,
+    /// and another account's id or code all answer the same 404, which never
+    /// says whether one exists.
+    ///
+    /// Pass a [`Uuid`](uuid::Uuid) or the code as text: the parameter is
+    /// `impl Display`, so both compile, and the API accepts only the values
+    /// named above.
+    pub async fn get(&self, order_id: impl std::fmt::Display) -> Result<Order> {
         self.client
             .get_json(
                 &["api", "billing", "orders", &order_id.to_string()],
@@ -181,7 +189,16 @@ impl BillingOrders {
     }
 
     /// Asks the payment provider for the latest state of an order.
-    pub async fn sync(&self, order_id: Uuid) -> Result<Order> {
+    ///
+    /// The order's `id` or its `ORD-` code (any case, dashes optional). An
+    /// unknown value, a mistyped code, another kind's code such as `CHK-`,
+    /// and another account's id or code all answer the same 404, which never
+    /// says whether one exists.
+    ///
+    /// Pass a [`Uuid`](uuid::Uuid) or the code as text: the parameter is
+    /// `impl Display`, so both compile, and the API accepts only the values
+    /// named above.
+    pub async fn sync(&self, order_id: impl std::fmt::Display) -> Result<Order> {
         let spec = RequestSpec::new(
             Method::POST,
             &["api", "billing", "orders", &order_id.to_string(), "sync"],
@@ -216,8 +233,18 @@ impl BillingReceipts {
         })
     }
 
-    /// One receipt.
-    pub async fn get(&self, receipt_id: Uuid) -> Result<Receipt> {
+    /// One receipt, by its `id`, its printed number or its order's code.
+    ///
+    /// The receipt's `id`, its number as printed on it (`RC-…`) or its
+    /// order's `ORD-` code (any case · the `ORD-` code also works without
+    /// dashes). An unknown value, a mistyped number or code, another kind's
+    /// code such as `CHK-`, and another account's number or code all answer
+    /// the same 404, which never says whether one exists.
+    ///
+    /// Pass a [`Uuid`](uuid::Uuid) or the code as text: the parameter is
+    /// `impl Display`, so both compile, and the API accepts only the values
+    /// named above.
+    pub async fn get(&self, receipt_id: impl std::fmt::Display) -> Result<Receipt> {
         self.client
             .get_json(
                 &["api", "billing", "receipts", &receipt_id.to_string()],

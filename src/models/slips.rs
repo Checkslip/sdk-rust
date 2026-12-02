@@ -94,12 +94,20 @@ string_enum! {
 /// payment is your decision: compare `slip` against your own order (amount,
 /// receiver, time).
 /// latency_ms, upstream_ms and checked_elsewhere are deliberately absent:
-/// they left the Checkslip API, so this crate does not carry them.
+/// they left the Checkslip API, so this crate does not carry them here. A
+/// replayed webhook message can still carry checked_elsewhere, so
+/// [`SlipCheckedData`](crate::SlipCheckedData) does have it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct SlipCheck {
     /// ID of this lookup. Use it with [`Slips::get`](crate::resources::Slips::get).
     pub request_id: Uuid,
+    /// The lookup's code for people (`CHK-XXXXX-XXXXX`), to show and to open
+    /// the lookup instead of `request_id`. Its last character is a check: one
+    /// wrong character finds nothing and never opens a different lookup. The
+    /// exceptions are `I` and `L`, read as `1`, and `O`, read as `0` (a real
+    /// code has none of those, nor `U`).
+    pub code: String,
     /// What the bank said.
     pub outcome: Outcome,
     /// When Checkslip asked the bank.
@@ -133,6 +141,12 @@ string_enum! {
 pub struct SlipCheckRecord {
     /// ID of the lookup.
     pub request_id: Uuid,
+    /// The lookup's code for people (`CHK-XXXXX-XXXXX`), to show and to open
+    /// the lookup instead of `request_id`. Its last character is a check: one
+    /// wrong character finds nothing and never opens a different lookup. The
+    /// exceptions are `I` and `L`, read as `1`, and `O`, read as `0` (a real
+    /// code has none of those, nor `U`).
+    pub code: String,
     /// What the bank said, or why the request failed.
     pub outcome: Outcome,
     /// When it ran.
