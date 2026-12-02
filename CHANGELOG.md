@@ -4,6 +4,13 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.1](https://github.com/Checkslip/sdk-rust/compare/v0.12.0...v0.12.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* say what account holds on a wallet slip ([c4e7b88](https://github.com/Checkslip/sdk-rust/commit/c4e7b883017264c9db177c103b2ed19de62e5474))
+
 ## [0.12.0](https://github.com/Checkslip/sdk-rust/compare/v0.11.1...v0.12.0) (2026-12-02)
 
 
