@@ -125,7 +125,7 @@ pub struct Party {
     /// when the bank sends no name, or when the names were erased (see
     /// [`Slip::names_erased`]).
     pub name_en: Option<String>,
-    /// The last 4 digits of the account as the bank shows them. It can be
+    /// The last 4 digits of the account as the source shows them. It can be
     /// `None` when the bank sends no number, or when the data was erased (see
     /// [`Slip::names_erased`]). Different accounts can share the same last 4
     /// digits, so do not use it on its own to identify an account.
@@ -185,7 +185,7 @@ pub struct Receiver {
     pub name_th: Option<String>,
     /// Name in English, when the bank returned it.
     pub name_en: Option<String>,
-    /// The last 4 digits of the receiver's account as the bank shows them. It
+    /// The last 4 digits of the receiver's account as the source shows them. It
     /// can be `None` when the bank sends no number, when `kind` is neither
     /// `BANK_ACCOUNT` nor `WALLET` because the destination is not an account,
     /// or when the data was erased (see [`Slip::names_erased`]). Different
