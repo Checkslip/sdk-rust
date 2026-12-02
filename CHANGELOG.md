@@ -9,11 +9,12 @@ All notable changes to this crate are listed here. The format follows
 
 ### ⚠ BREAKING CHANGES
 
-* Actor::id, ExportCreator::id and AuditEventListParams::actor_id are now Option<String> instead of Option<Uuid>. Code that parsed or compared them as a Uuid has to compare strings instead. Nothing could have been reading Actor::id successfully before this, because the response it comes in failed to decode.
+* Actor::id, ExportCreator::id and AuditEventsParams::actor_id are now Option<String> instead of Option<Uuid>. Code that parsed or compared them as a Uuid has to compare strings instead.
+* Actor::id is the one of the three that nothing could have been reading successfully: it arrives inside an audit event, and those failed to decode. ExportCreator::id and AuditEventsParams::actor_id are a different case. An export someone asked for in person carries a UUID there, so EvidenceExport decoded and code reading it worked; actor_id is a filter you send, so passing a Uuid compiled and ran. Both of those have to change to strings now.
 
 ### Bug Fixes
 
-* read audit events whose actor is an API key ([b28f7a2](https://github.com/Checkslip/sdk-rust/commit/b28f7a24381915e6102f53c3ca868a46ff6bf272))
+* read the audit event list again: a single event whose actor is an API key stopped the whole list from being read ([b28f7a2](https://github.com/Checkslip/sdk-rust/commit/b28f7a24381915e6102f53c3ca868a46ff6bf272))
 
 ## [0.13.0](https://github.com/Checkslip/sdk-rust/compare/v0.12.1...v0.13.0) (2026-12-02)
 
