@@ -750,6 +750,25 @@ pub struct Usage {
     pub totals: UsageCounts,
 }
 
+/// A wallet Checkslip can look up transfers from.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct SupportedWallet {
+    /// Short code, for example `TRUEMONEY`.
+    pub code: String,
+    /// Thai name.
+    pub name_th: String,
+    /// English name.
+    pub name_en: String,
+    /// When support started.
+    #[serde(with = "date_format")]
+    pub supported_since: Date,
+    /// How many days back the wallet lets us look up. It is `None` when that
+    /// has not been measured for this wallet, which is not the same as zero
+    /// days.
+    pub lookback_days: Option<u32>,
+}
+
 /// A bank Checkslip can look up transfers from.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
