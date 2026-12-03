@@ -39,7 +39,14 @@ jobs:
           ref: ${{ inputs.tag || github.event.release.tag_name }}
           persist-credentials: false
 
-      - name: CI passed on this commit
+      # What this step can stop: the crates.io publish below, and nothing
+      # else. crates.io is reached only from this workflow, so a red CI here
+      # means the version is never published. Measured 3 Dec 2026: this step
+      # refused 0.15.0 and crates.io stayed on 0.14.0, while php's packagist
+      # copy and go's module proxy copy of the same night's releases went out
+      # anyway, because those two registries ingest the tag themselves. So a
+      # green run of this step says nothing about the other repos.
+      - name: CI passed on this commit (crates.io is reached only from here)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
