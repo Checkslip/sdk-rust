@@ -254,8 +254,11 @@ pub struct EventTypeInfo {
     /// The event type.
     #[serde(rename = "type")]
     pub event_type: EventType,
-    /// What it means.
+    /// A description of this type, in Thai. The English one is in
+    /// `description_en`.
     pub description: String,
+    /// The same description as `description`, in English.
+    pub description_en: String,
     /// Whether an endpoint can subscribe to it.
     pub subscribable: bool,
 }
