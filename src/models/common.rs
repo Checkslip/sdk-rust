@@ -163,6 +163,21 @@ string_enum! {
         /// A bill payment to a company.
         BillPayment = "BILL_PAYMENT",
         /// Not a bank account, and the bank does not say what it is.
+        // "the bank" stands on a measured fact, not on a preference: today only
+        // a bank slip reaches this value. checkslip/verify read the paths out
+        // (h-mx6sipqx8abad6) — the one place that sets it is
+        // crates/verify/src/adapters/mod.rs:166-168, an empty or 000
+        // destination bank code, called only from bay.rs, kbank.rs and
+        // ktbc.rs; a wallet source always builds Receiver::wallet
+        // (truemoney.rs parse_found), and reading a wallet slip's history does
+        // not produce it either (model.rs wallet_body).
+        //
+        // Release condition: the day any non-bank source can set this value,
+        // this sentence has to become "the source does not say what it is",
+        // because the bank would no longer be the party staying silent. The
+        // sentence lives only here and has no owner in the contract, so no
+        // gate reads it; verify has been asked to move the fact into the
+        // x-public of NOT_BANK_ACCOUNT so the SDK can copy it instead.
         NotBankAccount = "NOT_BANK_ACCOUNT",
         /// A wallet, so `bank` is `None` and `wallet` is set.
         Wallet = "WALLET",
