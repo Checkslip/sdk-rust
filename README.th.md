@@ -82,10 +82,39 @@ let check = client.slips().lookup(LookupRequest::image(bytes)).await?;
 
 Checkslip อ่าน QR จากรูปแล้วไม่เก็บรูปไว้
 
-คำสั่งอื่นมีครบตามตารางใน [README ภาษาอังกฤษ](README.md#other-calls) เช่น
-`client.billing().balance().get()` ดูเครดิตคงเหลือ, `client.usage().get(..)` ดูยอดใช้งาน,
-`client.banks().list()` ดูรายชื่อธนาคารที่รองรับ (ไม่ต้องใช้ API key)
-และ `client.webhooks()` จัดการ webhook
+### การเรียกอื่น ๆ
+
+```rust,no_run
+# async fn run(client: checkslip::Client, check: checkslip::SlipCheck) -> checkslip::Result<()> {
+use checkslip::{day, UsageParams};
+
+// เรคอร์ดที่เก็บไว้จากการตรวจครั้งก่อน
+let record = client.slips().get(check.request_id).await?;
+
+let balance = client.billing().balance().get().await?;
+println!("เหลือ {} เครดิต", balance.credits);
+
+let usage = client
+    .usage().get(&UsageParams::new(day(2026, 11, 1)?, day(2026, 11, 30)?))
+    .await?;
+
+let banks = client.banks().list().await?; // ไม่ต้องใช้ API key
+# Ok(())
+# }
+```
+
+| กลุ่ม | เรียกผ่าน | เมธอด |
+|-------|-----------|-------|
+| สลิปและประวัติการตรวจ | `client.slips()` | `lookup`, `get`, `list`, `list_all`, `counts` และ `exports()` (ยังใช้ไม่ได้) ที่มี `create`, `get`, `download_part` |
+| ธนาคารที่รองรับ | `client.banks()` | `list` |
+| บัญชีและเครดิต | `client.billing()` | `balance().get`, `info()` ที่มี `get` และ `update`, `packages().list`, `ledger()` ที่มี `list` และ `list_all`, `orders()` ที่มี `list`, `list_all`, `get`, `sync`, `receipts()` ที่มี `list`, `list_all`, `get` |
+| การใช้เครดิต | `client.usage()` | `get` |
+| บันทึกคำขอ API · กิจกรรมในบัญชี · ไฟล์หลักฐาน | `client.audit()` | `events()` ที่มี `list`, `list_all`, `get`; `requests()` เหมือนกัน; `exports()` ที่มี `list`, `list_all`, `create`, `get`, `download` |
+| Webhook | `client.webhooks()` | `verify`, `event_types().list`, `endpoints()` ที่มี `list`, `list_all`, `create`, `get`, `update`, `delete`, `recover`, `rotate_secret`, `send_test` และ `deliveries()` ที่มี `list`, `list_all`, `get`, `redeliver` |
+
+`slips().exports()`: ยังใช้ไม่ได้ — API ยังไม่รับคำขอนี้ ถ้าเรียกจะได้ error
+
+ชื่อเดียวกัน รูปเดียวกัน อยู่ใน client ของ JavaScript, Go และ PHP
 
 ## ตั้งค่า
 
