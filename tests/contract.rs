@@ -140,7 +140,7 @@ async fn event_types_are_unwrapped() {
     Mock::given(method("GET"))
         .and(path("/api/webhooks/event-types"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "items": [{ "type": "slip.checked", "description": "d", "subscribable": true }]
+            "items": [{ "type": "slip.checked", "description": "d", "description_en": "d", "subscribable": true }]
         })))
         .mount(&server)
         .await;
