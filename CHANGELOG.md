@@ -9,13 +9,17 @@ All notable changes to this crate are listed here. The format follows
 
 ### Features
 
-* read the supported wallets from the banks list ([7b1cc8a](https://github.com/Checkslip/sdk-rust/commit/7b1cc8aed3f5f81cfe341151f02f7dba597a4b2f))
 * read the supported wallets from the banks list ([78bcf7f](https://github.com/Checkslip/sdk-rust/commit/78bcf7f60ff09a96010ddba3b0ff0c5a15755b2c))
 
 
 ### Bug Fixes
 
 * say the name is null per script, not per slip ([7a3a898](https://github.com/Checkslip/sdk-rust/commit/7a3a898323f67b08f759b42d18c5b010d6777d6c))
+
+
+### Documentation
+
+* when `kind` is `WALLET`, `account_masked` is the wallet's phone number with digits hidden, for example 087-xxx-7711, not an account number, so do not label it to your users as one
 
 ## [0.16.0](https://github.com/Checkslip/sdk-rust/compare/v0.15.0...v0.16.0) (2026-12-03)
 
