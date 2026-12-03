@@ -4,6 +4,33 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0](https://github.com/Checkslip/sdk-rust/compare/v0.14.0...v0.15.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* `Party::kind` and `SlipSummary::kind` are now `PartyKind` instead of `Option<PartyKind>`.
+
+### Features
+
+* kind is always sent, so the field is no longer optional ([7f01271](https://github.com/Checkslip/sdk-rust/commit/7f012715db53bdf0ada14af8654ab99789dae345))
+
+
+### Bug Fixes
+
+* do not tell a Thai reader the transfer will show up later ([d2780d2](https://github.com/Checkslip/sdk-rust/commit/d2780d22a3c3ab1d15cc15a331d7eb8b915cd661))
+* give the lookup one Thai name, and both reasons for a 503 ([97b8957](https://github.com/Checkslip/sdk-rust/commit/97b895758182847f4ad79f846846aacaf89222c8))
+* name both reasons a lookup can answer 503 ([0c1013b](https://github.com/Checkslip/sdk-rust/commit/0c1013b10cec00b67481f411cfc01065f84e240c))
+* one Thai name for a lookup, superseding above ([2f01ddc](https://github.com/Checkslip/sdk-rust/commit/2f01ddcb5ab8127384acd18910935777a12a0201))
+* say an unknown outcome is not a payment, and name the source ([f48ff1d](https://github.com/Checkslip/sdk-rust/commit/f48ff1d1edfcb289951fa4124e85dae4d3ee1f09))
+* say the source in the crate description, and list wallet ([fceb3c5](https://github.com/Checkslip/sdk-rust/commit/fceb3c57ba7c538f2e8a557a8d33c0c13d90e46a))
+* say the source in the docs, and finish the 503 reason list ([c3b4ab3](https://github.com/Checkslip/sdk-rust/commit/c3b4ab334564eec2c2cc20e7fade815cf50648b9))
+* say the source in the Thai rows the English pass missed ([789024e](https://github.com/Checkslip/sdk-rust/commit/789024ea304fa9e4321029d2e41a5739d26df09e))
+* say the source wherever a wallet can answer, in both languages ([455ee9b](https://github.com/Checkslip/sdk-rust/commit/455ee9b76bfef114737aa167fa52403536b40fdd))
+* say the source, not the bank, where a wallet can answer ([bedb777](https://github.com/Checkslip/sdk-rust/commit/bedb77768f8e1b8e262dfd75aa489c571bc4faf5))
+* scope the NOT_SEEN wording to a bank slip ([b9d9d6a](https://github.com/Checkslip/sdk-rust/commit/b9d9d6a0380c2b4e625104e23658a24a13e64aed))
+* send each README to the docs in its own language ([17790a9](https://github.com/Checkslip/sdk-rust/commit/17790a9ed0456ba9b1e4833fd21e6c65a4a25586))
+
 ## [0.14.0](https://github.com/Checkslip/sdk-rust/compare/v0.13.0...v0.14.0) (2026-12-02)
 
 
