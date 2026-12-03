@@ -128,13 +128,17 @@ pub struct Party {
     /// were erased (see [`Slip::names_erased`]), and always when `kind` is
     /// `WALLET`, because a wallet slip carries no names.
     pub name_en: Option<String>,
-    /// The last 4 digits of the account as the bank shows them. It can be
-    /// `None` when the bank sends no number, or when the data was erased (see
+    /// When `kind` is `BANK_ACCOUNT`, the last 4 digits of the account as the
+    /// bank shows them; `None` when the bank sends no number. When `kind` is
+    /// `WALLET`, the last 4 digits of the wallet's phone number; `None` when
+    /// the source sends no number. These digits are the last 4 of a phone
+    /// number, not of an account number, so do not label them to your users as
+    /// an account number. For any other `kind` (a word your code does not
+    /// know), do not read it as an account number or a phone number.
+    ///
+    /// It can also be `None` when the data was erased (see
     /// [`Slip::names_erased`]). Different accounts can share the same last 4
     /// digits, so do not use it on its own to identify an account.
-    ///
-    /// When `kind` is `WALLET`, it is the last 4 digits of the wallet's phone
-    /// number.
     pub account: Option<String>,
     /// When `kind` is `BANK_ACCOUNT`, the account number with most digits
     /// hidden, in a fixed shape that follows the account's length:
@@ -211,15 +215,18 @@ pub struct Receiver {
     /// were erased (see [`Slip::names_erased`]), and always when `kind` is
     /// `WALLET`, because a wallet slip carries no names.
     pub name_en: Option<String>,
-    /// The last 4 digits of the receiver's account as the bank shows them. It
-    /// can be `None` when the bank sends no number, when `kind` is neither
-    /// `BANK_ACCOUNT` nor `WALLET` because the destination is not an account,
-    /// or when the data was erased (see [`Slip::names_erased`]). Different
-    /// accounts can share the same last 4 digits, so do not use it on its own
-    /// to identify an account.
+    /// When `kind` is `BANK_ACCOUNT`, the last 4 digits of the receiver's
+    /// account as the bank shows them; `None` when the bank sends no number.
+    /// When `kind` is `WALLET`, the last 4 digits of the wallet's phone
+    /// number; `None` when the source sends no number. These digits are the
+    /// last 4 of a phone number, not of an account number, so do not label
+    /// them to your users as an account number. For any other `kind`
+    /// (`BILL_PAYMENT`, `NOT_BANK_ACCOUNT`, or a word your code does not
+    /// know) it is always `None`, because the destination is not an account.
     ///
-    /// When `kind` is `WALLET`, it is the last 4 digits of the wallet's phone
-    /// number.
+    /// It can also be `None` when the data was erased (see
+    /// [`Slip::names_erased`]). Different accounts can share the same last 4
+    /// digits, so do not use it on its own to identify an account.
     pub account: Option<String>,
     /// The account number with most digits hidden, in a fixed shape that
     /// follows the account's length: xxx-x-xxxxx-x for a 10-digit account and
