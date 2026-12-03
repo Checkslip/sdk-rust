@@ -66,6 +66,21 @@ and both have caught someone out:
   an edit, run the **Release please** workflow by hand (`workflow_dispatch`
   with an empty input) so the branch is verified and reported again.
 
+## A hand edit to the release pull request is wiped by the next merge
+
+`release-please` rewrites `CHANGELOG.md` from the commits on every merge to
+`main`, so anything added to the release pull request by hand lives only until
+the next merge lands. Measured on 3 Dec 2026: the three paragraphs of the
+0.15.0 breaking-change note were added by hand in c0edf28, two unrelated pull
+requests merged, and the regenerated changelog had none of them.
+
+This matters because a `feat!` subject gives the changelog the subject and the
+**first paragraph** of the `BREAKING CHANGE:` footer, and nothing else. The rest
+of the footer — what stops compiling, how to migrate — has to be added by hand,
+which means **adding it is the last step before merging the release pull
+request**, not an early one. Doing it early is not a small waste: it reads as
+done, and the release goes out with one line where the migration note should be.
+
 ## After publishing, make the release page match the changelog
 
 **The GitHub release page is composed from the commits when the release is
