@@ -454,7 +454,7 @@ pub struct SlipCheckedData {
     /// message carries the final result of that lookup, and today it is
     /// never PENDING, which is not in use yet.
     pub outcome: Outcome,
-    /// When Checkslip asked the bank.
+    /// When Checkslip asked the source.
     #[serde(with = "time::serde::rfc3339")]
     pub checked_at: OffsetDateTime,
     /// Where the lookup came from.

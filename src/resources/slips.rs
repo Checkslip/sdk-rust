@@ -142,13 +142,14 @@ impl Slips {
     ///
     /// Check `outcome` on the result: today `FOUND`, `NOT_FOUND` or
     /// `DUPLICATE`. Only `FOUND` uses a credit. A lookup is answered in one
-    /// call, so when the source does not show the transfer you get a 503
-    /// `UNAVAILABLE` error.
+    /// call, so when the source does not show the transfer, or does not give
+    /// a usable answer, you get a 503 `UNAVAILABLE` error.
     ///
     /// [`get`](Self::get) reads a past lookup again by `request_id`.
     ///
-    /// Checkslip reports what the bank has. Whether that matches your order
-    /// (amount, receiver, time) is for your code to decide.
+    /// Checkslip returns what the source that issued the slip holds. Whether
+    /// that matches your order (amount, receiver, time) is for your code to
+    /// decide.
     ///
     /// Every lookup carries an `Idempotency-Key`, so retries after a network
     /// error or a 5xx cannot charge twice.

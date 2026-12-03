@@ -73,8 +73,8 @@ async fn main() -> checkslip::Result<()> {
 Only `FOUND` uses a credit.
 
 A lookup is answered in one call, so `lookup` does not return
-`Outcome::Pending`. When the source does not show the transfer you get a 503
-`UNAVAILABLE` error. The value stays in the enum, so existing code still
+`Outcome::Pending`. When the source does not show the transfer, or does not
+give a usable answer, you get a 503 `UNAVAILABLE` error. The value stays in the enum, so existing code still
 compiles.
 
 To look up from the image a customer uploaded (JPEG, PNG or WebP, up to

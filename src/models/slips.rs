@@ -38,8 +38,9 @@ string_enum! {
         /// the time we keep transfer references; see `duplicate_of`.
         Duplicate = "DUPLICATE",
         /// This outcome is not in use yet. A lookup is answered in one call,
-        /// so when the source does not show the transfer the API answers with a
-        /// 503 `UNAVAILABLE` error and does not look again.
+        /// so when the source does not show the transfer, or does not give a
+        /// usable answer, the API answers with a 503 `UNAVAILABLE` error and
+        /// does not look again.
         ///
         /// The value stays in the type, so existing code still compiles.
         Pending = "PENDING",
@@ -75,7 +76,7 @@ string_enum! {
         /// so no lookup is `PENDING`.
         Pending = "PENDING",
         /// Outcome was `UNAVAILABLE` (there is no definite answer from the
-        /// banking system right now).
+        /// source right now).
         Unavailable = "UNAVAILABLE",
         /// The QR could not be read.
         InvalidQr = "INVALID_QR",
@@ -90,7 +91,7 @@ string_enum! {
         /// The API no longer sends this reason. It sends
         /// [`FreeReason::Other`] in its place.
         NoCredit = "NO_CREDIT",
-        /// The credit hold ran out before the bank answered.
+        /// The credit hold ran out before the source answered.
         ///
         /// Replaced by [`FreeReason::Other`], like [`FreeReason::NoCredit`].
         HoldExpired = "HOLD_EXPIRED",
@@ -103,9 +104,9 @@ string_enum! {
 
 /// The answer to a lookup.
 ///
-/// Checkslip returns what the sending bank has. Whether to accept the
-/// payment is your decision: compare `slip` against your own order (amount,
-/// receiver, time).
+/// Checkslip returns what the source that issued the slip holds. Whether to
+/// accept the payment is your decision: compare `slip` against your own order
+/// (amount, receiver, time).
 ///
 /// Only [`SlipCheckedData`](crate::SlipCheckedData) carries
 /// `checked_elsewhere`: a webhook message first sent before 9 Nov 2026 can
@@ -126,9 +127,9 @@ pub struct SlipCheck {
     /// exceptions are `I` and `L`, read as `1`, and `O`, read as `0` (a real
     /// code has none of those, nor `U`).
     pub code: String,
-    /// What the bank said.
+    /// What the source said.
     pub outcome: Outcome,
-    /// When Checkslip asked the bank.
+    /// When Checkslip asked the source.
     #[serde(with = "time::serde::rfc3339")]
     pub checked_at: OffsetDateTime,
     /// The transfer data.
@@ -165,7 +166,7 @@ pub struct SlipCheckRecord {
     /// exceptions are `I` and `L`, read as `1`, and `O`, read as `0` (a real
     /// code has none of those, nor `U`).
     pub code: String,
-    /// What the bank said, or why the request failed.
+    /// What the source said, or why the request failed.
     pub outcome: Outcome,
     /// When it ran.
     #[serde(with = "time::serde::rfc3339")]
@@ -217,7 +218,7 @@ string_enum! {
         /// Outcome was `DUPLICATE`.
         Duplicate = "DUPLICATE",
         /// Outcome was `UNAVAILABLE` (there is no definite answer from the
-        /// banking system right now).
+        /// source right now).
         Unavailable = "UNAVAILABLE",
         /// The QR could not be read.
         InvalidQr = "INVALID_QR",
