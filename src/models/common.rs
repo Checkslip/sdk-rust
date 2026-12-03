@@ -119,14 +119,14 @@ pub struct Party {
     #[serde(default)]
     pub wallet: Option<Wallet>,
     /// Name in Thai as the source returned it, usually shortened. It is
-    /// `None` when the source sends no name, when the names were erased (see
-    /// [`Slip::names_erased`]), and always when `kind` is `WALLET`, because a
-    /// wallet slip carries no names.
+    /// `None` when the source sends no name in that script, when the names
+    /// were erased (see [`Slip::names_erased`]), and always when `kind` is
+    /// `WALLET`, because a wallet slip carries no names.
     pub name_th: Option<String>,
     /// Name in English as the source returned it, usually shortened. It is
-    /// `None` when the source sends no name, when the names were erased (see
-    /// [`Slip::names_erased`]), and always when `kind` is `WALLET`, because a
-    /// wallet slip carries no names.
+    /// `None` when the source sends no name in that script, when the names
+    /// were erased (see [`Slip::names_erased`]), and always when `kind` is
+    /// `WALLET`, because a wallet slip carries no names.
     pub name_en: Option<String>,
     /// The last 4 digits of the account as the bank shows them. It can be
     /// `None` when the bank sends no number, or when the data was erased (see
@@ -202,14 +202,14 @@ pub struct Receiver {
     #[serde(default)]
     pub wallet: Option<Wallet>,
     /// Name in Thai as the source returned it, usually shortened. It is
-    /// `None` when the source sends no name, when the names were erased (see
-    /// [`Slip::names_erased`]), and always when `kind` is `WALLET`, because a
-    /// wallet slip carries no names.
+    /// `None` when the source sends no name in that script, when the names
+    /// were erased (see [`Slip::names_erased`]), and always when `kind` is
+    /// `WALLET`, because a wallet slip carries no names.
     pub name_th: Option<String>,
     /// Name in English as the source returned it, usually shortened. It is
-    /// `None` when the source sends no name, when the names were erased (see
-    /// [`Slip::names_erased`]), and always when `kind` is `WALLET`, because a
-    /// wallet slip carries no names.
+    /// `None` when the source sends no name in that script, when the names
+    /// were erased (see [`Slip::names_erased`]), and always when `kind` is
+    /// `WALLET`, because a wallet slip carries no names.
     pub name_en: Option<String>,
     /// The last 4 digits of the receiver's account as the bank shows them. It
     /// can be `None` when the bank sends no number, when `kind` is neither
