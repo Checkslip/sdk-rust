@@ -11,7 +11,7 @@ shows them. Whether that matches the
 order you are selling is your decision, so compare the fields against your
 own records before you accept a payment.
 
-API reference: <https://checkslip.com/docs/reference>
+API reference: <https://checkslip.com/en/docs/reference>
 
 ## Install
 
