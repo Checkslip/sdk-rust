@@ -7,6 +7,28 @@ All notable changes to this crate are listed here. The format follows
 ## [0.16.0](https://github.com/Checkslip/sdk-rust/compare/v0.15.0...v0.16.0) (2026-12-03)
 
 
+### ⚠ BREAKING CHANGES
+
+* `Party::kind` and `SlipSummary::kind` are now `PartyKind` instead of `Option<PartyKind>`.
+
+  This change was first tagged 0.15.0, a version that never reached crates.io.
+  Installing from crates.io takes you from 0.14.0 straight to 0.16.0, so the
+  change arrives here instead.
+
+  Anywhere you match or compare the field, drop one layer. `if let Some(kind) =
+  party.kind` and `party.kind == Some(PartyKind::BankAccount)` no longer
+  compile, and `.unwrap_or()`, `.as_ref()` and a `match` with `Some` and `None`
+  arms on this field go with them. Reading the field plainly still compiles
+  unchanged.
+
+  Every answer the API gives now carries the field, and answers about older
+  checks carry it too. An answer stored before the API began sending the field
+  could be repeated for its `Idempotency-Key` without it; the last of those
+  expired on 3 December 2026.
+
+  The kind now always says which side holds the money. Read bank and wallet and
+  use whichever one is set; a kind your code does not know means neither is.
+
 ### Features
 
 * read the English description of a webhook event type ([8e516a2](https://github.com/Checkslip/sdk-rust/commit/8e516a2dc33281b48386968261a34f52973009ef))
