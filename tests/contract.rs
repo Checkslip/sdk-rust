@@ -32,7 +32,10 @@ fn client(server: &MockServer) -> Client {
 }
 
 /// Every canonical `resource.method` from the table, spelled the Rust way:
-/// 39 operations, 9 `list_all` streams and the local `webhooks().verify`.
+/// 39 operations, 9 `list_all` streams and the local `webhooks().verify`,
+/// plus `banks().wallets`, which is a second reading of one of those
+/// operations rather than a fortieth: `GET /api/banks` answers with the banks
+/// and the wallets, and each method hands back one of the two lists.
 ///
 /// This function is never called. It exists so the compiler checks that each
 /// name is there, takes what the table says it takes, and returns something
@@ -41,7 +44,7 @@ fn client(server: &MockServer) -> Client {
 async fn canonical_surface(c: &Client) {
     let uuid = uuid::Uuid::nil();
 
-    // verify: slips (5 + 3 on exports), banks (1)
+    // verify: slips (5 + 3 on exports), banks (1 operation, 2 readings)
     c.slips().lookup(LookupRequest::qr("x"));
     c.slips().get(uuid);
     c.slips().list(&ListSlipsParams::default());
@@ -54,6 +57,7 @@ async fn canonical_surface(c: &Client) {
     c.slips().exports().create(&Default::default());
     c.slips().exports().get(uuid);
     c.banks().list();
+    c.banks().wallets();
 
     // billing (13)
     c.billing().balance().get();
@@ -132,6 +136,61 @@ async fn bare_items_are_unwrapped() {
     let banks = client(&server).banks().list().await.unwrap();
     assert_eq!(banks.len(), 1);
     assert_eq!(banks[0].code, "KKP");
+}
+
+/// The wallets the banks list carries, in both shapes the SDK can meet: the
+/// field present, and the field absent. Absent is not hypothetical — the route
+/// answered without it until the deploy that added it, and a self-hosted
+/// service can be older than the library for a long time. It has to read as no
+/// wallets rather than as an error.
+#[tokio::test]
+async fn wallets_are_read_apart_from_the_banks() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/api/banks"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "items": [{
+                "code": "KKP", "bot_code": "069", "name_th": "a", "name_en": "b",
+                "supported_since": "2026-01-01", "landing_page": true, "lookback_days": 90
+            }],
+            "wallets": [{
+                "code": "TRUEMONEY", "name_th": "ทรูมันนี่ วอลเล็ท",
+                "name_en": "TrueMoney Wallet", "supported_since": "2026-12-02",
+                "lookback_days": null
+            }]
+        })))
+        .mount(&server)
+        .await;
+
+    let c = client(&server);
+    let wallets = c.banks().wallets().await.unwrap();
+    assert_eq!(wallets.len(), 1);
+    assert_eq!(wallets[0].code, "TRUEMONEY");
+    assert_eq!(wallets[0].name_en, "TrueMoney Wallet");
+    // null means nobody has measured it, which is not zero days.
+    assert_eq!(wallets[0].lookback_days, None);
+    // The same answer still hands back the banks only.
+    let banks = c.banks().list().await.unwrap();
+    assert_eq!(banks.len(), 1);
+    assert_eq!(banks[0].code, "KKP");
+}
+
+#[tokio::test]
+async fn a_banks_answer_without_wallets_reads_as_none() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/api/banks"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "items": [{
+                "code": "KKP", "bot_code": "069", "name_th": "a", "name_en": "b",
+                "supported_since": "2026-01-01", "landing_page": true, "lookback_days": 90
+            }]
+        })))
+        .mount(&server)
+        .await;
+
+    let wallets = client(&server).banks().wallets().await.unwrap();
+    assert!(wallets.is_empty());
 }
 
 #[tokio::test]

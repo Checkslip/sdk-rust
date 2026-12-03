@@ -25,7 +25,8 @@ use uuid::Uuid;
 
 use crate::error::{Error, Result};
 use crate::models::{
-    Balance, ListSlipsParams, Page, SlipCheck, SlipCheckRecord, SupportedBank, Usage, UsageParams,
+    Balance, ListSlipsParams, Page, SlipCheck, SlipCheckRecord, SupportedBank, SupportedWallet,
+    Usage, UsageParams,
 };
 use crate::{ClientBuilder, LookupRequest};
 
@@ -97,5 +98,10 @@ impl Client {
     /// See [`crate::Client::banks`].
     pub fn banks(&self) -> Result<Vec<SupportedBank>> {
         self.block_on(self.inner.banks().list())
+    }
+
+    /// See [`crate::resources::Banks::wallets`].
+    pub fn wallets(&self) -> Result<Vec<SupportedWallet>> {
+        self.block_on(self.inner.banks().wallets())
     }
 }
