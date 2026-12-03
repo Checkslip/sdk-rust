@@ -1,6 +1,6 @@
 # checkslip
 
-Official Rust client for the [Checkslip](https://checkslip.com) API.
+The official Rust client for Checkslip's [slip lookup API](https://checkslip.com).
 
 [อ่านภาษาไทย (Thai)](README.th.md)
 
