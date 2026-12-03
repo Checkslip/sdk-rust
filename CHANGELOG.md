@@ -4,12 +4,55 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0](https://github.com/Checkslip/sdk-rust/compare/v0.15.0...v0.16.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* `Party::kind` and `SlipSummary::kind` are now `PartyKind` instead of `Option<PartyKind>`.
+
+  This change was first tagged 0.15.0, a version that never reached crates.io.
+  Installing from crates.io takes you from 0.14.0 straight to 0.16.0, so the
+  change arrives here instead.
+
+  Anywhere you match or compare the field, drop one layer. `if let Some(kind) =
+  party.kind` and `party.kind == Some(PartyKind::BankAccount)` no longer
+  compile, and `.unwrap_or()`, `.as_ref()` and a `match` with `Some` and `None`
+  arms on this field go with them. Reading the field plainly still compiles
+  unchanged.
+
+  Every answer the API gives now carries the field, and answers about older
+  checks carry it too. An answer stored before the API began sending the field
+  could be repeated for its `Idempotency-Key` without it; the last of those
+  expired on 3 December 2026.
+
+  The kind now always says which side holds the money. Read bank and wallet and
+  use whichever one is set; a kind your code does not know means neither is.
+
+### Features
+
+* read the English description of a webhook event type ([8e516a2](https://github.com/Checkslip/sdk-rust/commit/8e516a2dc33281b48386968261a34f52973009ef))
+
 ## [0.15.0](https://github.com/Checkslip/sdk-rust/compare/v0.14.0...v0.15.0) (2026-12-03)
 
 
 ### ⚠ BREAKING CHANGES
 
 * `Party::kind` and `SlipSummary::kind` are now `PartyKind` instead of `Option<PartyKind>`.
+
+  Anywhere you match or compare the field, drop one layer. `if let Some(kind) =
+  party.kind` and `party.kind == Some(PartyKind::BankAccount)` no longer
+  compile, and `.unwrap_or()`, `.as_ref()` and a `match` with `Some` and `None`
+  arms on this field go with them. Reading the field plainly still compiles
+  unchanged.
+
+  Every answer the API gives now carries the field, and answers about older
+  checks carry it too. An answer stored before the API began sending the field
+  could be repeated for its `Idempotency-Key` without it; the last of those
+  expired on 3 December 2026.
+
+  The kind now always says which side holds the money. Read bank and wallet and
+  use whichever one is set; a kind your code does not know means neither is.
 
 ### Features
 
@@ -21,7 +64,7 @@ All notable changes to this crate are listed here. The format follows
 * do not tell a Thai reader the transfer will show up later ([d2780d2](https://github.com/Checkslip/sdk-rust/commit/d2780d22a3c3ab1d15cc15a331d7eb8b915cd661))
 * give the lookup one Thai name, and both reasons for a 503 ([97b8957](https://github.com/Checkslip/sdk-rust/commit/97b895758182847f4ad79f846846aacaf89222c8))
 * name both reasons a lookup can answer 503 ([0c1013b](https://github.com/Checkslip/sdk-rust/commit/0c1013b10cec00b67481f411cfc01065f84e240c))
-* one Thai name for a lookup, superseding above ([2f01ddc](https://github.com/Checkslip/sdk-rust/commit/2f01ddcb5ab8127384acd18910935777a12a0201))
+* use the API's own Thai word for a lookup in the Thai docs ([2f01ddc](https://github.com/Checkslip/sdk-rust/commit/2f01ddcb5ab8127384acd18910935777a12a0201))
 * say an unknown outcome is not a payment, and name the source ([f48ff1d](https://github.com/Checkslip/sdk-rust/commit/f48ff1d1edfcb289951fa4124e85dae4d3ee1f09))
 * say the source in the crate description, and list wallet ([fceb3c5](https://github.com/Checkslip/sdk-rust/commit/fceb3c57ba7c538f2e8a557a8d33c0c13d90e46a))
 * say the source in the docs, and finish the 503 reason list ([c3b4ab3](https://github.com/Checkslip/sdk-rust/commit/c3b4ab334564eec2c2cc20e7fade815cf50648b9))
