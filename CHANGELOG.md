@@ -4,6 +4,13 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0](https://github.com/Checkslip/sdk-rust/compare/v0.15.0...v0.16.0) (2026-12-03)
+
+
+### Features
+
+* read the English description of a webhook event type ([8e516a2](https://github.com/Checkslip/sdk-rust/commit/8e516a2dc33281b48386968261a34f52973009ef))
+
 ## [0.15.0](https://github.com/Checkslip/sdk-rust/compare/v0.14.0...v0.15.0) (2026-12-03)
 
 
