@@ -145,9 +145,12 @@ use checkslip::{Error, LookupRequest};
 
 match client.slips().lookup(LookupRequest::qr("...")).await {
     Ok(check) => println!("{}", check.outcome),
-    Err(Error::Api { code, .. }) if code == "NO_CREDIT" => println!("เครดิตหมด"),
+    Err(Error::Api { code, request_id, .. }) if code == "NO_CREDIT" => {
+        println!("เครดิตหมด (คำขอ {request_id:?})");
+    }
     Err(Error::Api { status: 422, code, .. }) => println!("สลิปมีปัญหา: {code}"),
     Err(Error::RateLimited { retry_after, .. }) => println!("รอ {retry_after:?} แล้วลองใหม่"),
+    Err(Error::Http(e)) => println!("เครือข่าย: {e}"),
     Err(e) => println!("{e}"),
 }
 # }
@@ -331,6 +334,16 @@ cargo add checkslip --no-default-features --features native-tls
 ```
 
 blocking client รัน async client บน Tokio runtime ส่วนตัว ห้ามเรียกจากโค้ด async
+
+```rust,no_run
+# #[cfg(feature = "blocking")]
+# fn run() -> checkslip::Result<()> {
+let client = checkslip::blocking::Client::new(std::env::var("CHECKSLIP_API_KEY").unwrap())?;
+let balance = client.balance()?;
+let more = client.block_on(client.inner().billing().packages().list())?;
+# Ok(())
+# }
+```
 
 ## รองรับค่าใหม่ในอนาคต
 
