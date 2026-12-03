@@ -35,6 +35,8 @@ All notable changes to this crate are listed here. The format follows
 
 ## [0.15.0](https://github.com/Checkslip/sdk-rust/compare/v0.14.0...v0.15.0) (2026-12-03)
 
+This version was tagged but never reached crates.io. The change below reached
+crates.io users in [0.16.0](https://github.com/Checkslip/sdk-rust/releases/tag/v0.16.0).
 
 ### ⚠ BREAKING CHANGES
 
