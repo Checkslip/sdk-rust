@@ -186,7 +186,7 @@ says why; the same word is in `problem.reason`.
 
 | Reason | What it means | `Retry-After` |
 |--------|---------------|---------------|
-| `UnavailableReason::NotSeen` | The banking system does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s |
+| `UnavailableReason::NotSeen` | For a bank slip, the bank does not show this transfer at the time of the lookup. One made moments ago may not be there yet. | 60 s |
 | `UnavailableReason::SourceDown` | No usable answer from the source. | 30 s |
 
 ```rust,no_run

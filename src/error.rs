@@ -134,7 +134,7 @@ string_enum! {
     /// [`UnavailableReason::NotSeen`], 30 for
     /// [`UnavailableReason::SourceDown`].
     pub enum UnavailableReason {
-        /// The banking system does not show this transfer at the time of the
+        /// For a bank slip, the bank does not show this transfer at the time of the
         /// lookup. One made moments ago may not be there yet.
         NotSeen = "NOT_SEEN",
         /// No usable answer from the source.
