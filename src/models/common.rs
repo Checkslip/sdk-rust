@@ -99,7 +99,8 @@ string_enum! {
     }
 }
 
-/// The sending side of a transfer.
+/// The sending side of a transfer, as the source returned it. The source is
+/// whoever issued the slip — today a bank or a wallet.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Party {
@@ -117,13 +118,15 @@ pub struct Party {
     /// for a bank account.
     #[serde(default)]
     pub wallet: Option<Wallet>,
-    /// Name in Thai as the bank returned it, usually shortened. `None` when
-    /// the bank sends no name, or when the names were erased (see
-    /// [`Slip::names_erased`]).
+    /// Name in Thai as the source returned it, usually shortened. It is
+    /// `None` when the source sends no name in that script, when the names
+    /// were erased (see [`Slip::names_erased`]), and always when `kind` is
+    /// `WALLET`, because a wallet slip carries no names.
     pub name_th: Option<String>,
-    /// Name in English as the bank returned it, usually shortened. `None`
-    /// when the bank sends no name, or when the names were erased (see
-    /// [`Slip::names_erased`]).
+    /// Name in English as the source returned it, usually shortened. It is
+    /// `None` when the source sends no name in that script, when the names
+    /// were erased (see [`Slip::names_erased`]), and always when `kind` is
+    /// `WALLET`, because a wallet slip carries no names.
     pub name_en: Option<String>,
     /// The last 4 digits of the account as the bank shows them. It can be
     /// `None` when the bank sends no number, or when the data was erased (see
@@ -184,7 +187,8 @@ string_enum! {
     }
 }
 
-/// The receiving side of a transfer.
+/// The receiving side of a transfer, as the source returned it. The source is
+/// whoever issued the slip — today a bank or a wallet.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Receiver {
@@ -197,9 +201,15 @@ pub struct Receiver {
     /// `None` for every other kind.
     #[serde(default)]
     pub wallet: Option<Wallet>,
-    /// Name in Thai, when the bank returned it.
+    /// Name in Thai as the source returned it, usually shortened. It is
+    /// `None` when the source sends no name in that script, when the names
+    /// were erased (see [`Slip::names_erased`]), and always when `kind` is
+    /// `WALLET`, because a wallet slip carries no names.
     pub name_th: Option<String>,
-    /// Name in English, when the bank returned it.
+    /// Name in English as the source returned it, usually shortened. It is
+    /// `None` when the source sends no name in that script, when the names
+    /// were erased (see [`Slip::names_erased`]), and always when `kind` is
+    /// `WALLET`, because a wallet slip carries no names.
     pub name_en: Option<String>,
     /// The last 4 digits of the receiver's account as the bank shows them. It
     /// can be `None` when the bank sends no number, when `kind` is neither
