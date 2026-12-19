@@ -463,15 +463,18 @@ pub struct EvidenceExport {
     /// Who asked for it.
     #[serde(default)]
     pub created_by: Option<ExportCreator>,
-    /// When the file was finished. `None` until it is `READY`.
+    /// When the file was finished. `None` until it is `READY`, and stays
+    /// `None` for a `FAILED` file.
     #[serde(default, with = "time::serde::rfc3339::option")]
     pub ready_at: Option<OffsetDateTime>,
     /// The file is deleted after this time, while the manifest stays;
-    /// download it before then. `None` until it is `READY`.
+    /// download it before then. `None` until it is `READY`, and stays `None`
+    /// for a `FAILED` file.
     #[serde(default, with = "time::serde::rfc3339::option")]
     pub expires_at: Option<OffsetDateTime>,
     /// A summary of the file (record count, sha256 and size) to check that a
-    /// download is whole. `None` until it is `READY`.
+    /// download is whole. `None` until it is `READY`, and stays `None` for a
+    /// `FAILED` file.
     #[serde(default)]
     pub manifest: Option<ExportManifest>,
 }
