@@ -596,12 +596,29 @@ pub struct SlipExport {
     /// Pass this as `cursor` in a new request to export the rest.
     #[serde(default)]
     pub continue_cursor: Option<String>,
+    /// The last row written to the files (rows go newest first), so everything
+    /// older than this row is not in them yet. Show on screen where this export
+    /// stops, so whoever uses it knows there is more to come. It is set
+    /// whenever `truncated` is `true`.
+    #[serde(default)]
+    pub truncated_after: Option<ExportLastRow>,
     /// When the files will be deleted.
     #[serde(default, with = "time::serde::rfc3339::option")]
     pub expires_at: Option<OffsetDateTime>,
     /// Download links, one per CSV part.
     #[serde(default)]
     pub parts: Vec<ExportPart>,
+}
+
+/// The row an export stopped after, as [`SlipExport::truncated_after`] holds it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ExportLastRow {
+    /// When that lookup was made.
+    #[serde(with = "time::serde::rfc3339")]
+    pub checked_at: OffsetDateTime,
+    /// The lookup's id, which `GET /api/slips/{request_id}` takes.
+    pub request_id: Uuid,
 }
 
 /// One downloadable CSV part of a [`SlipExport`].
