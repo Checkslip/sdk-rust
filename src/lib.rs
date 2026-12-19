@@ -1,4 +1,4 @@
-//! Rust client for the [Checkslip](https://checkslip.com) API.
+//! Rust SDK for the [Checkslip](https://checkslip.com) API.
 //!
 //! Checkslip looks up Thai transfer slips. You send the QR text from a slip,
 //! or the slip image, and Checkslip asks the source for the transfer. You get
