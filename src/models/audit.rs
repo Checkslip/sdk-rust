@@ -364,7 +364,9 @@ pub struct CreateEvidenceExport {
     /// Streams to include. The API includes both when left empty.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub streams: Vec<AuditStream>,
-    /// Proof of a recent step-up sign-in, when the API asks for one.
+    /// Proof that you confirmed your password. Asking for an export through
+    /// the Checkslip assistant means confirming it first; an export asked for
+    /// with an API key or the web app sign-in does not need this.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub step_up_proof: Option<String>,
 }
