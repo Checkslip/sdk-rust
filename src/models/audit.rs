@@ -367,8 +367,8 @@ pub struct CreateEvidenceExport {
     /// Last day.
     #[serde(with = "date_format")]
     pub to_day: Date,
-    /// What the file holds. An export takes only [`AuditStream::AuditEvents`];
-    /// you may leave it out.
+    /// What the file holds. Today the only choice is the account activity
+    /// (`AUDIT_EVENTS`); you may leave it out.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub streams: Vec<AuditStream>,
     /// Proof that you confirmed your password. Asking for an export through
