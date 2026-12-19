@@ -4,6 +4,14 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.1](https://github.com/Checkslip/sdk-rust/compare/v0.20.0...v0.20.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **audit:** give the export states one wording in each language ([3a2fe81](https://github.com/Checkslip/sdk-rust/commit/3a2fe81a5f1252818811e0d3156830bfe2783f7b))
+* **audit:** the document's words for every evidence export field ([5e824fe](https://github.com/Checkslip/sdk-rust/commit/5e824fe20e3e42fa4a1c7ab60034400ba09bd98e))
+
 ## [0.20.0](https://github.com/Checkslip/sdk-rust/compare/v0.19.0...v0.20.0) (2026-12-19)
 
 
