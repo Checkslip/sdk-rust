@@ -355,18 +355,25 @@ string_enum! {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[non_exhaustive]
 pub struct CreateEvidenceExport {
-    /// First day.
+    /// The first UTC day of the range, included. It must be a closed day.
     #[serde(with = "date_format")]
     pub from_day: Date,
-    /// Last day.
+    /// The last UTC day of the range, included. It must be a closed day and
+    /// not before `from_day`. A range is at most 31 days, counting both
+    /// `from_day` and `to_day`; for a longer period, request several files.
     #[serde(with = "date_format")]
     pub to_day: Date,
     /// Streams to include. The API includes both when left empty.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub streams: Vec<AuditStream>,
-    /// Proof that you confirmed your password. Asking for an export through
-    /// the Checkslip assistant means confirming your password first; asking
-    /// with an API key or the web app sign-in does not need this.
+    /// Send it only when the request comes through the Checkslip assistant:
+    /// the proof you get after confirming your password (action
+    /// `AUDIT_EXPORT`). Other requests do not need it, and it is ignored
+    /// there.
+    ///
+    /// A proof works once and only for `AUDIT_EXPORT`: sending the same proof
+    /// again, or a proof made for another action, answers 403
+    /// `STEP_UP_REQUIRED`, and you confirm your password again.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub step_up_proof: Option<String>,
 }
