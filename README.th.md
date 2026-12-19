@@ -1,6 +1,6 @@
 # checkslip (ภาษาไทย)
 
-ไลบรารี Rust อย่างเป็นทางการสำหรับ [API ตรวจสลิป](https://checkslip.com) ของ Checkslip
+SDK ของ Rust อย่างเป็นทางการสำหรับ [API ตรวจสลิป](https://checkslip.com) ของ Checkslip
 
 [English](README.md)
 
