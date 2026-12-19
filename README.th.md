@@ -348,8 +348,8 @@ let more = client.block_on(client.inner().billing().packages().list())?;
 
 ## รองรับค่าใหม่ในอนาคต
 
-enum ทุกตัวในไลบรารีเป็น `#[non_exhaustive]` และมี `Unknown(String)` เมื่อ API
-เพิ่มค่าใหม่ เช่น outcome ใหม่ ไลบรารีรุ่นเก่ายังอ่านคำตอบได้และส่งข้อความดิบให้คุณ
+enum ทุกตัวใน SDK เป็น `#[non_exhaustive]` และมี `Unknown(String)` เมื่อ API
+เพิ่มค่าใหม่ เช่น outcome ใหม่ SDK รุ่นเก่ายังอ่านคำตอบได้และส่งข้อความดิบให้คุณ
 เวลา `match` ให้ใส่แขนที่รับกรณีอื่นไว้เสมอ
 
 ## สัญญาอนุญาต
