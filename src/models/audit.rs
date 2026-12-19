@@ -326,11 +326,17 @@ impl ApiRequestsParams {
 }
 
 string_enum! {
-    /// A record stream in an evidence export.
+    /// A record stream in an evidence export. An export takes only
+    /// [`AuditStream::AuditEvents`].
     pub enum AuditStream {
-        /// API requests.
+        /// API requests. An evidence export does not take this one, and asking
+        /// for it fails.
+        #[deprecated(
+            since = "0.19.1",
+            note = "the API accepts only AUDIT_EVENTS; removed in the next breaking release"
+        )]
         ApiRequests = "API_REQUESTS",
-        /// Audit events.
+        /// Actions on the account, the one stream an evidence export takes.
         AuditEvents = "AUDIT_EVENTS",
     }
 }
@@ -361,7 +367,7 @@ pub struct CreateEvidenceExport {
     /// Last day.
     #[serde(with = "date_format")]
     pub to_day: Date,
-    /// Streams to include. The API includes both when left empty.
+    /// What to include. Only the activity log; it may be left out.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub streams: Vec<AuditStream>,
     /// Proof that you confirmed your password. Asking for an export through
