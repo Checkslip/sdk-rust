@@ -1,6 +1,6 @@
 # checkslip
 
-The official Rust client for Checkslip's [slip lookup API](https://checkslip.com).
+The official Rust SDK for Checkslip's [slip lookup API](https://checkslip.com).
 
 [อ่านภาษาไทย (Thai)](README.th.md)
 
@@ -124,7 +124,7 @@ let banks = client.banks().list().await?; // needs no API key
 
 `slips().exports()`: Not available yet: the API does not accept this request, so calling it returns an error.
 
-The same names, in the same shape, are in the JavaScript, Go and PHP clients.
+The same names, in the same shape, are in the JavaScript, Go and PHP SDKs.
 
 ## Configuration
 
