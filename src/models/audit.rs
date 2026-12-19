@@ -404,7 +404,10 @@ pub struct ExportCreator {
     /// Kind of actor.
     #[serde(rename = "type")]
     pub actor_type: ActorType,
-    /// Actor ID, as [`Actor::id`] gives it.
+    /// Who asked, as an opaque string: compare it as text, never parse it.
+    /// For [`ActorType::User`] it is the user id. For
+    /// [`ActorType::ApiKey`] it is the API key id as the web app shows it.
+    /// For other types it is `None` or an opaque id.
     #[serde(default)]
     pub id: Option<String>,
 }
@@ -413,13 +416,17 @@ pub struct ExportCreator {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct ExportManifest {
-    /// File format name.
+    /// The version of the file layout. A new value means the lines of the
+    /// file changed shape.
     pub format: String,
-    /// How many records the file holds.
+    /// The number of records in the file: the lines before the manifest line.
     pub record_count: u64,
-    /// SHA-256 of the file, hex.
+    /// The SHA-256 of every file byte before the manifest line, to check that
+    /// a download is whole and unchanged. The same value comes in the
+    /// `Repr-Digest` header of the download.
     pub sha256: String,
-    /// File size in bytes.
+    /// The size in bytes of the file before the manifest line (the same bytes
+    /// the `sha256` covers).
     pub size_bytes: u64,
 }
 
@@ -429,29 +436,40 @@ pub struct ExportManifest {
 pub struct EvidenceExport {
     /// Export ID.
     pub export_id: Uuid,
-    /// Current state.
+    /// How far the file has got.
+    ///
+    /// - `QUEUED` = waiting its turn.
+    /// - `RUNNING` = being built.
+    /// - `READY` = ready to download.
+    /// - `FAILED` = could not be built; request a new file with a new
+    ///   `Idempotency-Key`.
+    /// - `EXPIRED` = the file was deleted after `expires_at`; the manifest
+    ///   still shows, the file can no longer be downloaded.
     pub status: EvidenceExportStatus,
-    /// First day.
+    /// The first UTC day of the requested range, included.
     #[serde(with = "date_format")]
     pub from_day: Date,
-    /// Last day.
+    /// The last UTC day of the requested range, included.
     #[serde(with = "date_format")]
     pub to_day: Date,
-    /// Streams included.
+    /// What the file holds. Today the only choice is the account activity
+    /// (`AUDIT_EVENTS`).
     pub streams: Vec<AuditStream>,
-    /// When it was requested.
+    /// When the file was requested.
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
     /// Who asked for it.
     #[serde(default)]
     pub created_by: Option<ExportCreator>,
-    /// When it became ready.
+    /// When the file was finished. `None` until it is `READY`.
     #[serde(default, with = "time::serde::rfc3339::option")]
     pub ready_at: Option<OffsetDateTime>,
-    /// When the file will be deleted.
+    /// The file is deleted after this time, while the manifest stays;
+    /// download it before then. `None` until it is `READY`.
     #[serde(default, with = "time::serde::rfc3339::option")]
     pub expires_at: Option<OffsetDateTime>,
-    /// File summary, once ready.
+    /// A summary of the file (record count, sha256 and size) to check that a
+    /// download is whole. `None` until it is `READY`.
     #[serde(default)]
     pub manifest: Option<ExportManifest>,
 }
