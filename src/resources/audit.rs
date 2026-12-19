@@ -121,6 +121,10 @@ pub struct AuditExports {
 impl AuditExports {
     /// Starts an evidence export. Poll [`get`](Self::get) until its
     /// status is `READY`, then [`download`](Self::download).
+    ///
+    /// Only closed days can be exported: not today, and yesterday only from
+    /// 10 minutes after midnight UTC, so schedule a nightly job after 00:10
+    /// UTC.
     pub async fn create(
         &self,
         req: &CreateEvidenceExport,
