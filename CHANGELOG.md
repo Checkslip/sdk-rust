@@ -14,9 +14,7 @@ All notable changes to this crate are listed here. The format follows
 
 ### Bug Fixes
 
-* **audit:** an export carries one stream, not two ([b87b1c0](https://github.com/Checkslip/sdk-rust/commit/b87b1c04c6dc8e8830250d89188eb03d844b1795))
-* **audit:** keep the document's sentence for the stream ([883eee5](https://github.com/Checkslip/sdk-rust/commit/883eee5cb1395402500ca9d627404444d4390041))
-* **audit:** name the one stream a caller has to type ([9a80901](https://github.com/Checkslip/sdk-rust/commit/9a809018b1ca783c2677328c4729fbd6fcd534d1))
+* **audit:** an export carries one stream, not two, and the field now names the value you pass (AUDIT_EVENTS) ([b87b1c0](https://github.com/Checkslip/sdk-rust/commit/b87b1c04c6dc8e8830250d89188eb03d844b1795), [883eee5](https://github.com/Checkslip/sdk-rust/commit/883eee5cb1395402500ca9d627404444d4390041))
 * **audit:** say what the step-up proof actually is ([b7d3f53](https://github.com/Checkslip/sdk-rust/commit/b7d3f53e29e3851b6f351a221e67ec1a4d51a07a))
 * **audit:** say which thing gets confirmed ([47ff1d8](https://github.com/Checkslip/sdk-rust/commit/47ff1d855fcac2daf1f6bc34b61dd99756c8fb88))
 * **audit:** the export range is 31 days counting both ends ([e788ad2](https://github.com/Checkslip/sdk-rust/commit/e788ad217ed4e5978361ad25074901d8819ededd))
