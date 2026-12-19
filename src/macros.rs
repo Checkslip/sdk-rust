@@ -28,6 +28,10 @@ macro_rules! string_enum {
 
         impl $name {
             /// The value as the API writes it.
+            // Every variant has to be named here, a deprecated one included,
+            // or the value could not be written at all. Allowing it inside
+            // this body leaves a caller's own use of one still warning.
+            #[allow(deprecated)]
             pub fn as_str(&self) -> &str {
                 match self {
                     $(Self::$variant => $value,)+
@@ -44,6 +48,9 @@ macro_rules! string_enum {
 
         impl ::std::str::FromStr for $name {
             type Err = ::std::convert::Infallible;
+            // Same reason as as_str: reading a value the API still sends has
+            // to name the variant it parses to.
+            #[allow(deprecated)]
             fn from_str(s: &str) -> ::std::result::Result<Self, Self::Err> {
                 Ok(match s {
                     $($value => Self::$variant,)+
