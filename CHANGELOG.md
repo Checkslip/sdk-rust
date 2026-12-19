@@ -4,6 +4,13 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.1](https://github.com/Checkslip/sdk-rust/compare/v0.18.0...v0.18.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* say that a credit refusal is not kept for the idempotency key ([24c066e](https://github.com/Checkslip/sdk-rust/commit/24c066e376fa1558f5a263d8a7bc1ff078efcd95))
+
 ## [0.18.0](https://github.com/Checkslip/sdk-rust/compare/v0.17.0...v0.18.0) (2026-12-19)
 
 
