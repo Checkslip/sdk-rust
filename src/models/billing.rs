@@ -552,6 +552,14 @@ pub struct PackageList {
     pub vat_rate_bp: u32,
     /// Whether checkout is open.
     pub checkout_open: bool,
+    /// The `code` of the package the shop marks as recommended, for an account
+    /// that has no use yet; an account that has use is recommended the package
+    /// fitting its own year instead.
+    ///
+    /// `None` when none is set, or when the code set is not on sale, so that no
+    /// label is shown on a package nobody can buy.
+    #[serde(default)]
+    pub recommended_code: Option<String>,
 }
 
 /// The seller on a receipt.
