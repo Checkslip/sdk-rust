@@ -12,9 +12,9 @@ use std::time::Duration;
 use checkslip::time::macros::{date, datetime};
 use checkslip::{
     ApiRequestsParams, Channel, Client, CountBucket, CountSlipsParams, CreateEndpoint,
-    CreateEvidenceExport, CreditEntry, CreditReason, CustomerFreeReason, DisabledReason, Endpoint,
-    FreeReason, LedgerParams, ListDeliveriesParams, ListSlipsParams, LookupRequest, OrdersParams,
-    Outcome, UpdateEndpoint, UsageBucket, UsageCounts, UsageParams,
+    CreateEvidenceExport, CreditEntry, CreditReason, CustomerFreeReason, DisabledReason, Discount,
+    Endpoint, FreeReason, LedgerParams, ListDeliveriesParams, ListSlipsParams, LookupRequest,
+    OrdersParams, Outcome, UpdateEndpoint, UsageBucket, UsageCounts, UsageParams,
 };
 use serde_json::json;
 use wiremock::matchers::{method, path};
@@ -616,4 +616,37 @@ async fn a_chk_code_reaches_the_url_as_it_was_written() {
         .await
         .unwrap();
     assert_eq!(record.outcome, Outcome::Found);
+}
+
+#[test]
+fn a_fixed_amount_discount_code_parses_without_a_percent() {
+    // contracts/billing 0.82.0 reached the customer API at 2026-12-19
+    // 11:36:31Z. An order bought with a discount code that takes a fixed amount
+    // off carries no `percent` at all, and `percent: u8` made serde refuse the
+    // whole answer, so reading such an order failed outright. `Option<u8>` is
+    // also what models/mod.rs already promises: a field the API may leave out
+    // is an `Option`.
+    let campaign = json!({
+        "id": "3f1c0f6e-4a2b-4c7d-8e9f-0a1b2c3d4e5f",
+        "percent": 10,
+        "amount": {"satang": 10000, "currency": "THB"}
+    });
+    let discount: Discount =
+        serde_json::from_value(campaign).expect("a campaign discount must parse");
+    assert_eq!(discount.percent, Some(10));
+    assert_eq!(discount.code, None, "a campaign discount carries no code");
+
+    let fixed_amount = json!({
+        "id": "3f1c0f6e-4a2b-4c7d-8e9f-0a1b2c3d4e5f",
+        "code": "EXAMPLE200",
+        "amount": {"satang": 20000, "currency": "THB"}
+    });
+    let by_code: Discount = serde_json::from_value(fixed_amount)
+        .expect("a fixed-amount discount code must parse without a percent");
+    assert_eq!(
+        by_code.percent, None,
+        "a code that takes baht off sends no percent"
+    );
+    assert_eq!(by_code.code.as_deref(), Some("EXAMPLE200"));
+    assert_eq!(by_code.amount.satang, 20000);
 }
