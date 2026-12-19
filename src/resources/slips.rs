@@ -101,7 +101,8 @@ impl LookupRequest {
     /// reuses it for that call's retries. Set your own, for example from
     /// your order ID, if you may send the same lookup again after a crash
     /// or restart: the API then returns the first result and does not
-    /// charge twice.
+    /// charge twice. A credit refusal (402) is not kept, so once the account
+    /// has credit again, retry with the same key.
     pub fn idempotency_key(mut self, key: impl Into<String>) -> Self {
         self.idempotency_key = Some(key.into());
         self
