@@ -241,7 +241,9 @@ Other 4xx errors are never retried.
 
 Every lookup sends an `Idempotency-Key` header. If you do not set one, the
 client generates a random UUID for that call and reuses it on each retry, so a
-retried lookup returns the first result and is charged at most once.
+retried lookup returns the first result and is charged at most once. A credit
+refusal (402) is not kept, so once the account has credit again, retry with the
+same key.
 
 The generated key lives only as long as the call. If your process might crash
 and send the same slip again later, set the key yourself from something
