@@ -4,9 +4,9 @@ use std::time::Duration;
 
 use checkslip::time::macros::{date, datetime};
 use checkslip::{
-    Client, CreateEndpoint, Error, EventType, ListDeliveriesParams, ListSlipsParams, LookupRequest,
-    LotKind, Outcome, PartyKind, ReceiverKind, SlipData, ThresholdBasis, TimePrecision,
-    UnavailableReason, UpdateEndpoint, UsageInterval, UsageParams,
+    ActorType, Client, CreateEndpoint, Error, EventType, ListDeliveriesParams, ListSlipsParams,
+    LookupRequest, LotKind, Outcome, PartyKind, ReceiverKind, SlipData, ThresholdBasis,
+    TimePrecision, UnavailableReason, UpdateEndpoint, UsageInterval, UsageParams,
 };
 use futures_util::TryStreamExt;
 use serde_json::{json, Value};
@@ -1214,6 +1214,56 @@ async fn an_api_request_record_reads_its_latency() {
 
     assert_eq!(record.latency_ms, 812);
     assert_eq!(record.http_status, 200);
+}
+
+/// An audit event's actor carries no assurance. Customer routes answer from an
+/// allow-list and never return `actor.assurance`, so the field could only ever
+/// read `None`; this crate was the last of the four still declaring it, the
+/// same way it was last with redactions and causation_id.
+///
+/// The payload here sends assurance anyway, which is the case that matters: a
+/// field this crate does not declare has to be ignored rather than refuse the
+/// whole answer. The second assertion is the guard against the field coming
+/// back -- it serialises to `"assurance": null` the moment it is declared
+/// again, because nothing skips it.
+#[tokio::test]
+async fn an_audit_event_actor_carries_no_assurance() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path(
+            "/api/audit/events/0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e70",
+        ))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "event_id": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e70",
+            "category": "ACCESS",
+            "outcome": "SUCCESS",
+            "occurred_at": "2026-11-20T09:00:00+07:00",
+            "actor": {
+                "type": "USER",
+                "id": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e71",
+                "assurance": "MFA"
+            },
+            "channel": "API",
+            "action": "api_key.created",
+            "target": { "type": "api_key", "id": "key_01JC0000000000000000000000" }
+        })))
+        .mount(&server)
+        .await;
+
+    let event = no_retry_client(&server)
+        .audit()
+        .events()
+        .get(checkslip::uuid::Uuid::parse_str("0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e70").unwrap())
+        .await
+        .unwrap();
+
+    assert_eq!(event.actor.actor_type, ActorType::User);
+
+    let actor = serde_json::to_value(&event.actor).unwrap();
+    assert!(
+        actor.get("assurance").is_none(),
+        "the actor must carry no assurance, got {actor}"
+    );
 }
 
 /// A wallet transfer carries no bank: `kind` is `WALLET`, `bank` is `None` and

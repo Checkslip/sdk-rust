@@ -63,9 +63,6 @@ pub struct Actor {
     /// The user an assistant or staff member acted for.
     #[serde(default)]
     pub on_behalf_of_user_id: Option<Uuid>,
-    /// How strongly the actor was authenticated.
-    #[serde(default)]
-    pub assurance: Option<String>,
 }
 
 /// What an audited action touched.
