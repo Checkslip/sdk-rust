@@ -372,19 +372,30 @@ string_enum! {
     }
 }
 
-/// A campaign discount taken off an order.
+/// A campaign discount or discount code taken off an order.
 ///
 /// The discount is fixed when the order is made, so a later change to the
-/// campaign does not move it.
+/// campaign or the code does not move it.
 ///
 /// Do not take it off `amount` again: `amount` is what the order asks for.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct Discount {
-    /// The discount's id, as the API sends it.
+    /// The id of the campaign discount or discount code this order used.
+    ///
+    /// Orders that used the same discount carry the same id.
     pub id: Uuid,
-    /// What share of the price on sale at that time the discount took off.
-    pub percent: u8,
+    /// The discount code this order used, in upper case.
+    ///
+    /// `None` when the discount is a campaign discount.
+    #[serde(default)]
+    pub code: Option<String>,
+    /// The percent taken off the price on sale when the order was made.
+    ///
+    /// `None` when the discount is a code of a fixed amount, which takes baht
+    /// off rather than a share of the price.
+    #[serde(default)]
+    pub percent: Option<u8>,
     /// How much less than the price on sale at that time the order asks for.
     pub amount: Money,
 }
@@ -417,8 +428,10 @@ pub struct Order {
     /// `None` when the order carries no VAT.
     #[serde(default)]
     pub vat: Option<Money>,
-    /// The campaign discount already taken off the order's `amount`, fixed
-    /// when the order was made.
+    /// The campaign discount or discount code already taken off the order's
+    /// `amount`, fixed when the order was made.
+    ///
+    /// A code that takes a fixed amount off has no `percent`.
     ///
     /// Do not take it off `amount` again: `amount` is what the order asks for.
     /// It is `None` when the order has no discount.
