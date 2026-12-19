@@ -344,15 +344,17 @@ string_enum! {
 string_enum! {
     /// State of an evidence export.
     pub enum EvidenceExportStatus {
-        /// Waiting to start.
+        /// Waiting its turn.
         Queued = "QUEUED",
         /// Being built.
         Running = "RUNNING",
         /// Ready to download.
         Ready = "READY",
-        /// Failed.
+        /// Could not be built; request a new file with a new
+        /// `Idempotency-Key`.
         Failed = "FAILED",
-        /// The file was deleted.
+        /// The file was deleted after `expires_at`; the manifest still shows,
+        /// the file can no longer be downloaded.
         Expired = "EXPIRED",
     }
 }
