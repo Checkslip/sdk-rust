@@ -4,6 +4,18 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0](https://github.com/Checkslip/sdk-rust/compare/v0.17.0...v0.18.0) (2026-12-19)
+
+
+### Features
+
+* read recommended_code on the package list ([c7c6e0e](https://github.com/Checkslip/sdk-rust/commit/c7c6e0e5c62b3d8c8ba3558bf1f412f2fd012877))
+
+
+### Bug Fixes
+
+* move off a vulnerable serde_json and three yanked serde crates ([4f7f32b](https://github.com/Checkslip/sdk-rust/commit/4f7f32b382eda61e2cf2068b42b926c94b12f549))
+
 ## [0.17.0](https://github.com/Checkslip/sdk-rust/compare/v0.16.0...v0.17.0) (2026-12-03)
 
 
