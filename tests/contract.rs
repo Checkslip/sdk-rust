@@ -14,7 +14,7 @@ use checkslip::{
     ApiRequestsParams, Channel, Client, CountBucket, CountSlipsParams, CreateEndpoint,
     CreateEvidenceExport, CreditEntry, CreditReason, CustomerFreeReason, DisabledReason, Discount,
     Endpoint, FreeReason, LedgerParams, ListDeliveriesParams, ListSlipsParams, LookupRequest,
-    OrdersParams, Outcome, UpdateEndpoint, UsageBucket, UsageCounts, UsageParams,
+    OrdersParams, Outcome, SlipExport, UpdateEndpoint, UsageBucket, UsageCounts, UsageParams,
 };
 use serde_json::json;
 use wiremock::matchers::{method, path};
@@ -649,4 +649,47 @@ fn a_fixed_amount_discount_code_parses_without_a_percent() {
     );
     assert_eq!(by_code.code.as_deref(), Some("EXAMPLE200"));
     assert_eq!(by_code.amount.satang, 20000);
+}
+
+#[test]
+fn a_truncated_export_says_where_it_stopped() {
+    // The document pairs the three: `truncated: true` always comes with
+    // `truncated_after` and `continue_cursor`, and it tells a reader to show on
+    // screen where the export stops so whoever uses it knows there is more to
+    // come. This crate read two of the three and dropped the row the customer
+    // was meant to show. js, which generates from the document, had it; go, php
+    // and this crate did not.
+    let cut = json!({
+        "export_id": "9f1c0f6e-4a2b-4c7d-8e9f-0a1b2c3d4e5f",
+        "state": "READY",
+        "created_at": "2026-11-01T00:00:00Z",
+        "request": {"columns": ["request_id"]},
+        "truncated": true,
+        "continue_cursor": "cur_2",
+        "truncated_after": {
+            "checked_at": "2026-10-31T09:15:00Z",
+            "request_id": "0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f"
+        }
+    });
+    let export: SlipExport = serde_json::from_value(cut).expect("a truncated export must parse");
+    assert!(export.truncated);
+    let row = export
+        .truncated_after
+        .expect("a truncated export carries the row it stopped after");
+    assert_eq!(
+        row.request_id,
+        checkslip::uuid::Uuid::parse_str("0192d4e0-7c1a-7b3e-9f00-1a2b3c4d5e6f").unwrap()
+    );
+
+    let whole = json!({
+        "export_id": "9f1c0f6e-4a2b-4c7d-8e9f-0a1b2c3d4e5f",
+        "state": "READY",
+        "created_at": "2026-11-01T00:00:00Z",
+        "request": {"columns": ["request_id"]}
+    });
+    let export: SlipExport = serde_json::from_value(whole).expect("a whole export must parse");
+    assert_eq!(
+        export.truncated_after, None,
+        "an export that was not truncated carries no row"
+    );
 }
