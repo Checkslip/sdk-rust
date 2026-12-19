@@ -114,7 +114,7 @@ let banks = client.banks().list().await?; // ไม่ต้องใช้ API 
 
 `slips().exports()`: ยังใช้ไม่ได้ — API ยังไม่รับคำขอนี้ ถ้าเรียกจะได้ error
 
-ชื่อเดียวกัน รูปเดียวกัน อยู่ใน client ของ JavaScript, Go และ PHP
+ชื่อเดียวกัน รูปเดียวกัน อยู่ใน SDK ของ JavaScript, Go และ PHP
 
 ## ตั้งค่า
 
