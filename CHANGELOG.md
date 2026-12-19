@@ -4,6 +4,19 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.0](https://github.com/Checkslip/sdk-rust/compare/v0.18.1...v0.19.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **audit:** Actor no longer has an `assurance` field. Nothing read from it but `None`: customer audit routes answer from an allow-list that has never included it, so any code matching on it was matching on a value the API cannot send.
+* **billing:** Discount.percent is now Option<u8>, not u8. Reading it as a plain u8 stops compiling; match or unwrap it, because a discount code of a fixed amount sends no percent at all.
+
+### Bug Fixes
+
+* **audit:** drop assurance from the audit actor ([242ee91](https://github.com/Checkslip/sdk-rust/commit/242ee91a3e77f0acea3a739b7514209febf00126))
+* **billing:** a fixed-amount discount code sends no percent ([6a7aa35](https://github.com/Checkslip/sdk-rust/commit/6a7aa35cf0ee5d36e8a2ca86bfb0b3647306ec2b))
+
 ## [0.18.1](https://github.com/Checkslip/sdk-rust/compare/v0.18.0...v0.18.1) (2026-12-19)
 
 
