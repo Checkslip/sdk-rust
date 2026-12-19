@@ -234,7 +234,8 @@ async fn the_package_list_keeps_its_envelope() {
             }],
             "prices_include_vat": true,
             "vat_rate_bp": 700,
-            "checkout_open": false
+            "checkout_open": false,
+            "recommended_code": "pro"
         })))
         .mount(&server)
         .await;
@@ -247,6 +248,31 @@ async fn the_package_list_keeps_its_envelope() {
     assert_eq!(packages.vat_rate_bp, 700);
     assert_eq!(packages.items[0].price_total.satang, 21293);
     assert_eq!(packages.items[0].price_per_credit_baht, "1.990");
+    // The recommended code names one of the packages in the same response, so
+    // a caller can match it without a second request.
+    assert_eq!(packages.recommended_code.as_deref(), Some("pro"));
+    assert_eq!(packages.items[0].code, "pro");
+}
+
+#[tokio::test]
+async fn the_recommended_code_is_none_when_no_package_is_marked() {
+    // null has two causes the document treats the same: no code is set, or the
+    // code set is not on sale. Either way no package is labelled.
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/api/billing/packages"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "items": [],
+            "prices_include_vat": true,
+            "vat_rate_bp": 700,
+            "checkout_open": true,
+            "recommended_code": null
+        })))
+        .mount(&server)
+        .await;
+
+    let packages = client(&server).billing().packages().list().await.unwrap();
+    assert_eq!(packages.recommended_code, None);
 }
 
 #[tokio::test]
