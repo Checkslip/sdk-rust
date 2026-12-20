@@ -4,6 +4,13 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.3](https://github.com/Checkslip/sdk-rust/compare/v0.20.2...v0.20.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* Usage.as_of documents the settlement cutoff and its 1 minute lag ([138971f](https://github.com/Checkslip/sdk-rust/commit/138971f06e672140074ebb5674feb38b5c60aee8))
+
 ## [0.20.2](https://github.com/Checkslip/sdk-rust/compare/v0.20.1...v0.20.2) (2026-12-19)
 
 
