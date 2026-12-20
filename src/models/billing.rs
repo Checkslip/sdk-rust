@@ -754,13 +754,14 @@ pub struct UsageBucket {
 pub struct Usage {
     /// Bucket size.
     pub interval: UsageInterval,
-    /// When the report was built.
+    /// Lookups settled up to this time are counted. The counts trail real
+    /// time by about 1 minute.
     #[serde(with = "time::serde::rfc3339")]
     pub as_of: OffsetDateTime,
-    /// First day.
+    /// First day of the range.
     #[serde(with = "date_format")]
     pub from: Date,
-    /// Last day.
+    /// Last day of the range.
     #[serde(with = "date_format")]
     pub to: Date,
     /// Always `Asia/Bangkok`.
