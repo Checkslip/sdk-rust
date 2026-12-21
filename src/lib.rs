@@ -1,3 +1,5 @@
+//! SDK ภาษา Rust สำหรับ [API เช็คสลิปโอนเงิน](https://checkslip.com) ของ Checkslip ส่งข้อความ QR หรือรูปสลิปไป แล้วได้ข้อมูลรายการโอนตามที่ธนาคารหรือวอลเล็ทต้นทางมี
+//!
 //! Rust SDK for the [Checkslip](https://checkslip.com) API.
 //!
 //! Checkslip looks up Thai transfer slips. You send the QR text from a slip,
