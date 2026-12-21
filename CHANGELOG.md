@@ -4,6 +4,13 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.4](https://github.com/Checkslip/sdk-rust/compare/v0.20.3...v0.20.4) (2026-12-21)
+
+
+### Miscellaneous Chores
+
+* release 0.20.4 to carry the Thai anchor line ([0ea7266](https://github.com/Checkslip/sdk-rust/commit/0ea72663c4833c3bb68f1cf6e015d579b1647bb5))
+
 ## [0.20.3](https://github.com/Checkslip/sdk-rust/compare/v0.20.2...v0.20.3) (2026-12-20)
 
 
