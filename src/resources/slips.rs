@@ -242,19 +242,6 @@ impl Slips {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::sniff_image;
-
-    #[test]
-    fn sniffs_common_formats() {
-        assert_eq!(sniff_image(&[0xFF, 0xD8, 0xFF, 0xE0]).0, "image/jpeg");
-        assert_eq!(sniff_image(b"\x89PNG\r\n\x1a\n").0, "image/png");
-        assert_eq!(sniff_image(b"RIFF\0\0\0\0WEBPVP8 ").0, "image/webp");
-        assert_eq!(sniff_image(b"GIF89a").0, "application/octet-stream");
-    }
-}
-
 /// CSV exports of past lookups.
 #[derive(Debug, Clone)]
 pub struct SlipExports {
@@ -310,5 +297,18 @@ impl SlipExports {
         )
         .query(vec![("sig", sig)]);
         self.client.send_bytes(spec).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sniff_image;
+
+    #[test]
+    fn sniffs_common_formats() {
+        assert_eq!(sniff_image(&[0xFF, 0xD8, 0xFF, 0xE0]).0, "image/jpeg");
+        assert_eq!(sniff_image(b"\x89PNG\r\n\x1a\n").0, "image/png");
+        assert_eq!(sniff_image(b"RIFF\0\0\0\0WEBPVP8 ").0, "image/webp");
+        assert_eq!(sniff_image(b"GIF89a").0, "application/octet-stream");
     }
 }
