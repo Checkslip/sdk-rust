@@ -307,11 +307,12 @@ pub struct CreditEntry {
     /// does not know, treat it as no credit used rather than letting it break.
     #[serde(default)]
     pub free_reason: Option<FreeReason>,
-    /// The lot this entry added to or took from, the same as a
-    /// [`CreditLot::id`] in the balance's `lots`. `None` on entries that did
-    /// not change credits (`delta` 0), on entries from before lots existed, and
-    /// on entries that changed several lots at once (such as an account
-    /// deletion or restore).
+    /// The lot this entry added to, took from or extended, the same as a
+    /// [`CreditLot::id`] in the balance's `lots`. The response may leave this
+    /// field out. `None` on entries that changed no lot (such as a slip that
+    /// used no credit), on entries from before lots existed, and on entries
+    /// that changed several lots at once (such as an account deletion or
+    /// restore).
     #[serde(default)]
     pub lot_id: Option<Uuid>,
     /// What the entry points at.
