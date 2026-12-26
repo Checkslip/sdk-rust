@@ -4,6 +4,14 @@ All notable changes to this crate are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the crate uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.0](https://github.com/Checkslip/sdk-rust/compare/v0.20.4...v0.21.0) (2026-12-26)
+
+
+### Features
+
+* a credit entry's reason can say EXPIRY_EXTENDED, when our team moves the expiry of credits to a later date ([42d570f](https://github.com/Checkslip/sdk-rust/commit/42d570f8727499fe6fa18e2e847a68c18141797d))
+* PackageList.buyer_address_required says whether individuals, not only companies, must give an address in the receipt details before a purchase ([a412c04](https://github.com/Checkslip/sdk-rust/commit/a412c04f8f9d0d10506aab38b5a87268e2709395))
+
 ## [0.20.4](https://github.com/Checkslip/sdk-rust/compare/v0.20.3...v0.20.4) (2026-12-21)
 
 
