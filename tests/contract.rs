@@ -275,6 +275,28 @@ async fn the_recommended_code_is_none_when_no_package_is_marked() {
     assert_eq!(packages.recommended_code, None);
 }
 
+#[test]
+fn the_buyer_address_flag_is_false_when_the_answer_leaves_it_out() {
+    let read = |flag: Option<bool>| {
+        let mut body = json!({
+            "items": [],
+            "prices_include_vat": true,
+            "vat_rate_bp": 700,
+            "checkout_open": true,
+            "recommended_code": null
+        });
+        if let Some(flag) = flag {
+            body["buyer_address_required"] = json!(flag);
+        }
+        serde_json::from_value::<checkslip::models::PackageList>(body)
+            .unwrap()
+            .buyer_address_required
+    };
+    assert!(!read(None));
+    assert!(!read(Some(false)));
+    assert!(read(Some(true)));
+}
+
 #[tokio::test]
 async fn an_order_carries_the_vat_inside_its_amount() {
     let server = MockServer::start().await;
