@@ -563,6 +563,12 @@ pub struct PackageList {
     /// amount to pay from each package's [`Package::price_total`] instead of
     /// computing VAT yourself.
     pub vat_rate_bp: u32,
+    /// `true` when a purchase needs the buyer's address in the receipt
+    /// details, for individuals and companies alike. When `false`, an
+    /// individual does not need to give an address, but a company still does.
+    /// It is also `false` when the response does not include this field.
+    #[serde(default)]
+    pub buyer_address_required: bool,
     /// Whether checkout is open.
     pub checkout_open: bool,
     /// The `code` of the package the shop marks as recommended, for an account
