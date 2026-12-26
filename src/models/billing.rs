@@ -251,6 +251,11 @@ string_enum! {
         CampaignExpire = "CAMPAIGN_EXPIRE",
         /// A campaign's credits were taken back.
         CampaignReclaim = "CAMPAIGN_RECLAIM",
+        /// Our team moved the expiry of credits that did not come from a
+        /// campaign to a later date. The number of credits did not change:
+        /// `delta` is 0. `expires_at_after` is the latest expiry among the
+        /// account's remaining credits after the change.
+        ExpiryExtended = "EXPIRY_EXTENDED",
     }
 }
 

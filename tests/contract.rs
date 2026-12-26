@@ -608,6 +608,11 @@ fn credit_reason_carries_account_restored_and_an_unknown_reason() {
     );
     assert_eq!(CreditReason::AccountRestored.as_str(), "ACCOUNT_RESTORED");
     assert_eq!(
+        entry("EXPIRY_EXTENDED").reason,
+        CreditReason::ExpiryExtended
+    );
+    assert_eq!(CreditReason::ExpiryExtended.as_str(), "EXPIRY_EXTENDED");
+    assert_eq!(
         entry("SOMETHING_ADDED_LATER").reason,
         CreditReason::Unknown("SOMETHING_ADDED_LATER".to_owned()),
     );
