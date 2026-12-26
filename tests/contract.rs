@@ -720,3 +720,24 @@ fn a_truncated_export_says_where_it_stopped() {
         "an export that was not truncated carries no row"
     );
 }
+
+/// The response may leave `lot_id` out, and an entry can have a lot while its
+/// `delta` is 0: an expiry extension names the lot whose expiry moved.
+#[test]
+fn a_credit_entry_reads_with_and_without_its_lot() {
+    let read = |lot: Option<serde_json::Value>| {
+        let mut body = json!({
+            "id": "0193a1f0-0000-7000-8000-000000000001", "delta": 0,
+            "balance_after": 50, "reason": "EXPIRY_EXTENDED",
+            "created_at": "2026-12-28T00:00:00Z"
+        });
+        if let Some(lot) = lot {
+            body["lot_id"] = lot;
+        }
+        serde_json::from_value::<CreditEntry>(body).unwrap().lot_id
+    };
+    let id = "0193a1f0-0000-7000-8000-000000000002";
+    assert_eq!(read(None), None);
+    assert_eq!(read(Some(json!(null))), None);
+    assert_eq!(read(Some(json!(id))).unwrap().to_string(), id);
+}
